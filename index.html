@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Send It MTB</title>
-<meta name="claude:search" content="A 2D side-scrolling mountain bike game with a garage for choosing one of ten popular bikes, picking baggy clothes and a helmet, and tuning suspension. Buy more bikes with trick cash, ride trails, a pump track and a wheelie road, hit jumps, and land flips and tricks for points.">
+<meta name="claude:search" content="A 2D side-scrolling mountain bike game with a garage for choosing one of ten popular bikes, picking baggy clothes and a helmet, and tuning suspension. Buy more bikes, BMXs, scooters, skis and snowboards with trick cash, ride snow maps, ride a skate park, ride trails, a pump track and a wheelie road, hit jumps, and land flips and tricks for points.">
 <style>
 :root{--bg:#0f1a17;--card:#1b2b25;--ink:#f3f1e8;--mute:#9fb5aa;--hot:#ff7a2f;--line:#34493f}
 *{box-sizing:border-box}
@@ -57,6 +57,11 @@ kbd{background:#0006;border:1px solid var(--line);border-bottom-width:3px;border
   <b>Left hand, tricks:</b> <kbd>Q</kbd> tailwhip · <kbd>W</kbd> superman · <kbd>E</kbd> barspin · <kbd>A</kbd> no-hander · <kbd>S</kbd> no-footer · <kbd>D</kbd> can-can · <kbd>Z</kbd> seat grab · <kbd>X</kbd> tabletop · <kbd>C</kbd> pump<br>
   <b>Wheelie:</b> hold <kbd>↑</kbd> + <kbd>←</kbd> to lift, then tap <kbd>↑</kbd> and <kbd>↓</kbd> to balance. <kbd>←</kbd> leans back (front up), <kbd>→</kbd> leans forward (front down). Tricks during a wheelie stack into combos, and wheelie combos pay half cash.<br>
   <b>Wheelie Road tricks:</b> <kbd>Q</kbd> seat stand · <kbd>W</kbd> knee knockers · <kbd>E</kbd> side saddle · <kbd>A</kbd> foot over bars · <kbd>S</kbd> switch<br>
+  <b>BMX:</b> Q tailwhip · W X-up · E barspin · A turndown · S toboggan · D 360 · Z double peg · X icepick · C toothpick<br>
+  <b>Scooter:</b> Q tailwhip · W heelwhip · E barspin · A briflip · S finger whip · D 360 · Z 50-50 · X boardslide · two tailwhips + a briflip = Buttercup<br>
+  Hold grind keys on rails and ledges.<br>
+  <b>Skis:</b> Q safety · W mute · E Japan · A tail grab · S cork · D spin · Z 50-50 · X rail slide · C nose press<br>
+  <b>Snowboard:</b> Q indy · W melon · E method · A stalefish · S tail grab · D spin · Z 50-50 · X boardslide · C nose press<br>
   <kbd>Enter</kbd> restart · <kbd>Esc</kbd> garage. Release tricks before you land, and match your wheels to the slope.</p>
 </div>
 
@@ -102,8 +107,21 @@ const BIKES={
  nomad:{name:'Santa Cruz Nomad',brand:'Santa Cruz',cat:'Enduro',price:35000,fork:170,rear:170,weight:1.03,power:1.14,spin:1.18,col:'#b08d57',half:43,tube:6},
  v10:{name:'Santa Cruz V10',brand:'Santa Cruz',cat:'Downhill',price:40000,fork:200,rear:200,weight:1.12,power:1.18,spin:1.06,col:'#e23b3b',half:45,tube:6.4},
  lightbee:{name:'Surron Light Bee X',brand:'Surron',cat:'E-moto',price:60000,fork:200,rear:90,weight:1.3,power:1.4,spin:0.98,col:'#23262d',half:42,tube:6,wheel:22,moto:1,kmh:60},
- ultrabee:{name:'Surron Ultra Bee',brand:'Surron',cat:'E-moto',price:80000,fork:200,rear:110,weight:1.4,power:1.55,spin:0.95,col:'#f2f2ee',half:46,tube:7,wheel:23,moto:1,kmh:75}};
+ ultrabee:{name:'Surron Ultra Bee',brand:'Surron',cat:'E-moto',price:80000,fork:200,rear:110,weight:1.4,power:1.55,spin:0.95,col:'#f2f2ee',half:46,tube:7,wheel:23,moto:1,kmh:75}    ,
+ scout:{name:'Sunday Scout',brand:'Sunday',group:'BMX',cat:'Park BMX',price:6000,fork:0,rear:0,weight:0.86,power:0.98,spin:1.35,col:'#e0483e',half:32,tube:4.4,wheel:18,rigid:1,set:'bmx'},
+ gap:{name:'Kink Gap',brand:'Kink',group:'BMX',cat:'Street BMX',price:9000,fork:0,rear:0,weight:0.85,power:1,spin:1.42,col:'#3bb7a5',half:32,tube:4.4,wheel:18,rigid:1,set:'bmx'},
+ gateway:{name:'Cult Gateway',brand:'Cult',group:'BMX',cat:'Pro-level BMX',price:14000,fork:0,rear:0,weight:0.83,power:1.04,spin:1.5,col:'#d9d9d4',half:32,tube:4.4,wheel:18,rigid:1,set:'bmx'},
+ z300:{name:'Fuzion Z300',brand:'Fuzion',group:'Scooters',cat:'Starter scooter',price:3000,fork:0,rear:0,weight:0.8,power:0.82,spin:1.38,col:'#8a5cf0',half:29,tube:4.4,wheel:9,rigid:1,set:'scoot'},
+ crew:{name:'Lucky Crew',brand:'Lucky',group:'Scooters',cat:'Park scooter',price:5000,fork:0,rear:0,weight:0.78,power:0.86,spin:1.48,col:'#ff8a1f',half:29,tube:4.4,wheel:9,rigid:1,set:'scoot'},
+ prodigy:{name:'Envy Prodigy X',brand:'Envy',group:'Scooters',cat:'Pro scooter',price:7500,fork:0,rear:0,weight:0.76,power:0.9,spin:1.58,col:'#24c3d6',half:30,tube:4.4,wheel:9.5,rigid:1,set:'scoot'}    ,
+ arv:{name:'Armada ARV 88',brand:'Armada',group:'Skis',cat:'Park twin-tip skis',price:4000,fork:0,rear:0,weight:0.86,power:0.95,spin:1.3,col:'#ff5a36',half:34,tube:4,wheel:6,rigid:1,snow:1,set:'ski'},
+ chronic:{name:'Line Chronic 94',brand:'Line',group:'Skis',cat:'Park and pipe skis',price:6500,fork:0,rear:0,weight:0.88,power:1,spin:1.36,col:'#8b5cf6',half:34,tube:4,wheel:6,rigid:1,snow:1,set:'ski'},
+ studio:{name:'Faction Studio 1',brand:'Faction',group:'Skis',cat:'Competition park skis',price:9500,fork:0,rear:0,weight:0.87,power:1.06,spin:1.42,col:'#17b890',half:35,tube:4,wheel:6,rigid:1,snow:1,set:'ski'},
+ banana:{name:'Lib Tech Skate Banana',brand:'Lib Tech',group:'Snowboards',cat:'Playful park board',price:4000,fork:0,rear:0,weight:0.85,power:0.94,spin:1.38,col:'#ffd23f',half:31,tube:4,wheel:6,rigid:1,snow:1,set:'board'},
+ doa:{name:'CAPiTA DOA',brand:'CAPiTA',group:'Snowboards',cat:'Defenders of Awesome',price:7000,fork:0,rear:0,weight:0.86,power:1,spin:1.42,col:'#e8336d',half:31,tube:4,wheel:6,rigid:1,snow:1,set:'board'},
+ custom:{name:'Burton Custom',brand:'Burton',group:'Snowboards',cat:'All-round classic',price:10000,fork:0,rear:0,weight:0.87,power:1.06,spin:1.45,col:'#2f7fe0',half:32,tube:4,wheel:6,rigid:1,snow:1,set:'board'}};
 for(const k in BIKES){const b=BIKES[k];b.brand=b.brand||b.name.split(' ')[0];b.price=b.price||0}
+for(const[k,price,group]of[['epic',7000,'More MTBs'],['spark',8000,'More MTBs'],['neuron',9000],['spectral',14000],['stereo',16000,'More MTBs'],['capra',20000,'More MTBs'],['enduro',22000,'More MTBs']]){BIKES[k].price=price;if(group)BIKES[k].group=group}
 const vmax=()=>{const B=BIKES[S.bike];return((S.speed||{})[S.bike]||B.kmh)/3.6*60};
 const money=n=>'$'+n.toLocaleString('en-US');
 const TIRES={slick:{name:'Fast roll',roll:.05,grip:.85},trail:{name:'Trail',roll:.1,grip:1},mud:{name:'Knobby',roll:.17,grip:1.25}};
@@ -123,7 +141,10 @@ const TRAILS=[
  {name:'Jump Park',seed:11,len:14000,drop:.05,jump:1.45,sky:['#35408a','#d9718a','#ffc574'],hills:['#9a6f98','#6d4a74','#46345a'],pine:'#2e2545',grass:'#86a33d',dirt:['#b5673a','#55281c']},
  {name:'Mountain Descent',seed:27,len:19000,drop:.2,jump:1.2,sky:['#2d6cb5','#8fc3ea','#e6f3fa'],hills:['#8ea8c6','#5d7a98','#3d5a68'],pine:'#23444a',grass:'#6f9a5a',dirt:['#8a6a55','#3b2b25'],snow:1,wood:1},
  {name:'Pump Track',kind:'pump',info:'Rollers and berms. Hold C down each roller',seed:5,len:11000,drop:0,jump:1,sky:['#2f8fd6','#a9dcf0','#fff0cf'],hills:['#9bc0cf','#6a9c80','#41755a'],pine:'#2a5a40',grass:'#55b04a',dirt:['#c4763f','#5c301c']},
- {name:'Wheelie Road',kind:'road',info:'Endless. ↑ + ← to lift, then balance',seed:9,len:18000,drop:0,jump:1,sky:['#2b2f6b','#c85a7c','#ffb36b'],hills:['#7d5f8f','#523f70','#2f2a50'],pine:'#1f1c38',grass:'#d9d9cf',dirt:['#55585f','#25262b']}];
+ {name:'Wheelie Road',kind:'road',info:'Endless. ↑ + ← to lift, then balance',seed:9,len:18000,drop:0,jump:1,sky:['#2b2f6b','#c85a7c','#ffb36b'],hills:['#7d5f8f','#523f70','#2f2a50'],pine:'#1f1c38',grass:'#d9d9cf',dirt:['#55585f','#25262b']},
+ {name:'Skate Park',kind:'park',info:'Quarter pipes, rails and ledges. Grind on rails',seed:4,len:14000,drop:0,jump:1,sky:['#3d8fe0','#9fd0f2','#f7e7d2'],hills:['#a9b9cc','#8494ab','#5f6e85'],pine:'#3c4a63',grass:'#d7dbe0',dirt:['#a9adb4','#62666f']},
+ {name:'Snow Jump Park',kind:'snowpark',info:'Big snow kickers. Made for skis and boards',seed:8,len:16000,drop:.14,jump:1.2,sky:['#1f5fb8','#86c2f0','#eaf6ff'],hills:['#9db6d8','#7391b8','#54749a'],pine:'#1f4a4a',grass:'#ffffff',dirt:['#e8f2fb','#9fbdda'],snow:1,sn:1},
+ {name:'Snow Rail Yard',kind:'railyard',info:'Rails and boxes. Hold Z, X or C to slide',seed:6,len:15000,drop:.11,jump:1,sky:['#3b3f8f','#b58cc4','#ffd9c4'],hills:['#b9abd0','#8a80ae','#5f5a86'],pine:'#2b2f55',grass:'#ffffff',dirt:['#eef1fb','#a9b0d8'],snow:1,sn:1}];
 
 const DEF={bike:'stumpy',frame:'stock',forkCol:'#17181c',rim:'#17181c',seatCol:'#17181c',gripCol:'#17181c',spring:'#ffc233',shock:'air',tire:'trail',wall:'black',size:'29',
  fork:150,rear:145,stiff:50,damp:50,gear:50,top:'hood-black',bottom:'jeans-blue',helmet:'full',helmetCol:'#f4f4f0',skin:'#c98d62',extra:'goggles',shoes:'#3a3d46',gloves:'#24262c',trail:0,lite:false,cash:0,owned:[],speed:{},best:{}};
@@ -140,7 +161,7 @@ const save=()=>{try{localStorage.setItem('sendit2',JSON.stringify(S))}catch(e){}
 function geo(){
  const B=BIKES[S.bike];
  const Rf=B.wheel||(S.size==='27.5'?22.5:25), Rr=B.wheel||(S.size==='29'?25:22.5);
- return{B,Rf,Rr,tf:S.fork*.17,tr:B.rear?S.rear*.17:3,half:B.half,rest:14};
+ return{B,Rf,Rr,tf:B.rigid?3:S.fork*.17,tr:B.rear?S.rear*.17:3,half:B.half,rest:14};
 }
 
 /* ---------- drawing helpers ---------- */
@@ -203,6 +224,117 @@ function motoBody(c,p,{rw,head,headLow,frame,B}){
 /* origin = bike centre, y down. p = pose */
 function drawRig(c,p){
  const g=geo(),{Rf,Rr,half,B}=g;
+ c.save();
+ if(p.turn360){c.scale(Math.cos(p.turn360*6.283),1)}
+ /* icepick lifts the nose, toothpick lifts the tail */
+ if(p.ice){c.translate(-half,g.rest);c.rotate(-.34*p.ice);c.translate(half,-g.rest)}
+ if(p.tooth){c.translate(half,g.rest);c.rotate(.34*p.tooth);c.translate(-half,-g.rest)}
+ if(p.turndown){c.rotate(.42*p.turndown)}
+ if(B.set==='scoot')drawScooter(c,p,g);else if(B.set==='bmx')drawBmx(c,p,g);else if(B.snow)drawSnow(c,p,g);else drawMtb(c,p,g);
+ c.restore();
+}
+function smallWheel(c,x,y,R,rot,col){
+ disc(c,x,y,R,'#0b0c10');disc(c,x,y,R-2.6,col);disc(c,x,y,2.4,'#d5dae0');
+ for(let i=0;i<3;i++){const a=rot*2+i*2.094;line(c,[[x,y],[x+Math.cos(a)*(R-3),y+Math.sin(a)*(R-3)]],'#0007',1.3)}
+}
+function drawScooter(c,p,g){
+ const {half,Rf,Rr,B}=g,frame=S.frame==='stock'?B.col:S.frame;
+ const rw=[-half,g.rest], fw=[half,g.rest], neck=[half-5,4], top=[half-9,-36];
+ const wk=Math.cos((p.whip+p.finger)*6.283), hk=Math.cos(p.heel*6.283), bk=Math.cos(p.bar*6.283), sl=p.board||0;
+ const lift=Math.sin(Math.PI*Math.max(p.whip,p.heel,p.finger));
+ c.save();
+ /* briflip: the deck swings right over the top, around the grips */
+ if(p.bri){c.translate(top[0],top[1]);c.rotate(-p.bri*6.283);c.translate(-top[0],-top[1])}
+ smallWheel(c,fw[0],fw[1],Rf,p.rot,S.rim==='#17181c'?frame:S.rim);
+ line(c,[neck,fw],'#0b0c10',6);line(c,[neck,fw],S.forkCol,4);
+ c.save();c.translate(neck[0],p.heel?Math.sin(Math.PI*p.heel)*5:0);c.scale(wk*hk*(1-.82*sl),1);c.translate(-neck[0],0);
+ smallWheel(c,rw[0],rw[1],Rr,p.rot,S.rim==='#17181c'?frame:S.rim);
+ line(c,[[-half-2,g.rest-7],[-half+8,g.rest-9],[-half+12,13]],'#2b2e35',3);
+ tube(c,[[-half+10,13],[half-12,13],neck],frame,5.4);
+ line(c,[[-half+12,10.4],[half-14,10.4]],'#17181c',2.4);
+ c.fillStyle='#fffd';c.font='italic 900 4.4px system-ui';c.textAlign='center';c.fillText(B.brand.toUpperCase(),-2,15);
+ c.restore();
+ tube(c,[neck,top],'#c9ced5',3.4);
+ line(c,[neck,mix(neck,top,.14)],S.seatCol,6.4);
+ line(c,[[top[0]-7*bk,top[1]],[top[0]+7*bk,top[1]]],'#c9ced5',3.2);line(c,[[top[0]-7*bk,top[1]],[top[0]-3*bk,top[1]]],S.gripCol,5);
+ c.restore();
+ if(!p.noRider)drawRider(c,{...p,cancan:0,lift:p.lift||0},{pa:[5,13-lift*14],pb:[-13,13-lift*18],grip:[top[0],top[1]]});
+}
+function drawBmx(c,p,g){
+ const {half,Rf,Rr,B}=g,frame=S.frame==='stock'?B.col:S.frame;
+ const rw=[-half,g.rest], fw=[half,g.rest], bb=[-6,11], seat=[-15,-7], head=[half-13,-12], low=[half-11,-4], stem=[half-14,-18], bars=[half-17,-32];
+ const wk=Math.cos(p.whip*6.283), bk=Math.cos(p.bar*6.283)*(1-1.7*(p.xup||0))*(1-.75*(p.tobog||0)), sp=p.speed||0;
+ wheel(c,fw[0],fw[1],Rf,p.rot,sp);
+ line(c,[fw,[fw[0]+5,fw[1]]],'#c9ced5',3.6);
+ c.save();c.translate(head[0],0);c.scale(wk,1);c.translate(-head[0],0);
+ wheel(c,rw[0],rw[1],Rr,p.rot,sp);
+ tube(c,[rw,bb],frame,3.2);tube(c,[rw,seat],frame,2.8);tube(c,[bb,low],frame,5.2);tube(c,[seat,head],frame,4);tube(c,[bb,seat],frame,4);tube(c,[head,low],frame,5);
+ line(c,[seat,[-17,-12]],'#c9ced5',3);line(c,[[-24,-13],[-18,-12],[-10,-13]],S.seatCol,4.4);
+ line(c,[rw,[rw[0]-5,rw[1]]],'#c9ced5',3.6);
+ line(c,[[bb[0],bb[1]-5],[rw[0],rw[1]-3],[rw[0],rw[1]+3],[bb[0],bb[1]+5]],'#6d737b',1.3);
+ c.restore();
+ line(c,[head,low,fw],'#0b0c10',6.4);line(c,[head,low,fw],S.forkCol,4.4);
+ line(c,[head,stem],'#24262c',5);
+ line(c,[stem,[bars[0]+2*bk,bars[1]+5],[bars[0]+5*bk,bars[1]]],'#2b2e35',3.4);
+ line(c,[stem,[bars[0]+8*bk,bars[1]+5],[bars[0]+9*bk,bars[1]+1]],'#2b2e35',3.4);
+ line(c,[[bars[0]+2*bk,bars[1]+7],[bars[0]+8*bk,bars[1]+7]],'#2b2e35',2.2);
+ line(c,[[bars[0]+3*bk,bars[1]],[bars[0]+8*bk,bars[1]]],S.gripCol,5);
+ const pa=[bb[0]+Math.cos(p.crank)*8,bb[1]+Math.sin(p.crank)*8], pb=[2*bb[0]-pa[0],2*bb[1]-pa[1]];
+ for(const q of[pb,pa]){line(c,[bb,q],'#b9c0c7',2.8);line(c,[[q[0]-4,q[1]],[q[0]+4,q[1]]],'#2b2e35',3)}
+ disc(c,bb[0],bb[1],5,'#555b63');
+ const lift=Math.sin(Math.PI*p.whip)*14, up=q=>[q[0],q[1]-lift];
+ if(!p.noRider)drawRider(c,{...p,nohand:0,nofoot:0,cancan:0,seat:p.tobog||0,table:0},{pa:up(pa),pb:up(pb),grip:[bars[0]+5*bk,bars[1]]});
+}
+function drawSnow(c,p,g){
+ const {half,B}=g,col=S.frame==='stock'?B.col:S.frame,ski=B.set==='ski';
+ const e=v=>v*v*(3-2*v),v=k=>e(p[k]||0);
+ const sf=v('safety'),mu=v('mute'),ja=v('japan'),tg=v('tailg'),ind=v('indy'),mel=v('melon'),me=v('method'),st=v('stale'),co=p.cork||0,sl=Math.max(v('slide'),v('rslide')),pr=v('press');
+ const air=Math.max(sf,mu,ja,tg,ind,mel,me,st), tuck=air*19;
+ /* grabs pull the knees up, so the skis or board come to meet the hand */
+ let cx=-me*5, cy=g.rest+4-tuck, tilt=me*.55+st*.12-tg*.18;
+ c.save();
+ if(co){c.translate(0,-18);c.rotate(-Math.sin(co*3.1416)*.9);c.scale(Math.cos(co*6.283),1);c.translate(0,18)}
+ if(pr){c.translate(half,g.rest+6);c.rotate(.24*pr);c.translate(-half,-g.rest-6)}
+ const at=(x,y,x0=cx,y0=cy,a=tilt)=>[x0+x*Math.cos(a)-y*Math.sin(a),y0+x*Math.sin(a)+y*Math.cos(a)];
+ const plank=(x0,y0,a,len,w,sx=1)=>{const pts=[[-len-6,-7],[-len+2,0],[len-2,0],[len+6,-7]].map(q=>at(q[0]*sx,q[1],x0,y0,a));line(c,pts,'#0b0c10',w+2);line(c,pts,col,w);line(c,[pts[1],pts[2]],'#ffffff55',1)};
+ let feet,hands,hip=[-7,-22+p.crouch*7-tuck*.12],tor=.5+air*.62+p.lean*.2;
+ if(ski){
+  const xa=mu*.34, sx=1-.55*sl;
+  const nearA=tilt-xa+ja*.05, farA=tilt+xa-ja*.3;
+  const nx=cx+ja*16, ny=cy-ja*2, fx=cx-ja*14, fy=cy-ja*12;
+  plank(fx+4,fy-4,farA,half+9,3.6,sx);
+  plank(nx,ny,nearA,half+9,4.4,sx);
+  feet=[at(1,-6,fx+4,fy-4,farA),at(-3,-4,nx,ny,nearA)];
+  if(ja){tor+=ja*.25}
+  hands=sh=>{const h=[[sh[0]+16,sh[1]+20],[sh[0]+11,sh[1]+23]];
+   const go=(i,q,k)=>{if(k)h[i]=mix(h[i],q,k)};
+   go(1,at(-2,-1,nx,ny,nearA),sf);                 /* safety: straight down to the same-side ski */
+   go(0,at(14,-1,nx,ny,nearA),mu);                 /* mute: reach across to the other, crossed ski */
+   go(1,at(2,0,fx+4,fy-4,farA),ja);                /* japan: behind to the tucked leg's ski */
+   go(1,at(-half-6,-3,nx,ny,nearA),tg);            /* tail grab */
+   return h};
+ }else{
+  const sx=1-.8*sl;
+  plank(cx,cy,tilt,half+4,6.4,sx);
+  disc(c,...at(-11*sx,-4),3,'#17181c');disc(c,...at(11*sx,-4),3,'#17181c');
+  feet=[at(-12*sx,-7),at(12*sx,-7)];
+  if(st)feet[0]=at(-18,-6);
+  tor+=-me*.6+ind*.1;
+  hip=[hip[0]-me*3+tg*-4,hip[1]];
+  hands=sh=>{const h=[[sh[0]-20,sh[1]+12],[sh[0]+22,sh[1]+10]];   /* arms out for balance; 0 = rear, 1 = front */
+   const go=(i,q,k)=>{if(k)h[i]=mix(h[i],q,k)};
+   go(0,at(3,-1),ind);                              /* rear hand, toe edge */
+   go(1,at(-2,-2),mel);                             /* front hand, heel edge */
+   go(1,at(1,-3),me);go(0,[sh[0]-16,sh[1]-22],me);  /* method: tweaked melon, free arm thrown up */
+   go(0,at(-20,-2),st);                             /* stalefish: heel edge behind the rear leg */
+   go(0,at(-half-2,-5),tg);                         /* tail grab */
+   return h};
+ }
+ if(!p.noRider)drawRider(c,{...p,superman:0,nohand:0,nofoot:0,cancan:0,seat:0,table:0},{pa:[10,12],pb:[-10,12],grip:[20,-20],snow:{hip,tor,feet,hands}});
+ c.restore();
+}
+function drawMtb(c,p,g){
+ const {Rf,Rr,half,B}=g;
  const frame=S.frame==='stock'?B.col:S.frame;
  const rw=[-half,g.rest-p.cr+(25-Rr)*0], fw=[half,g.rest-p.cf];
  const bb=[-6,10], seat=[-16,-14], head=[half-15,-20], headLow=[half-13,-11], stem=[half-18,-29];
@@ -258,7 +390,7 @@ function drawRig(c,p){
  c.restore();
 }
 
-function drawRider(c,p,{pa,pb,grip}){
+function drawRider(c,p,{pa,pb,grip,snow}){
  const top=TOPS[S.top]||TOPS['hood-black'], bot=BOTTOMS[S.bottom]||BOTTOMS['jeans-blue'];
  const hood=S.top.startsWith('hood'), jeans=S.bottom.startsWith('jeans'), flan=S.top.startsWith('flan'), jers=S.top.startsWith('jers'), shorts=S.bottom.startsWith('short'), cargo=S.bottom.startsWith('cargo');
  /* lift = wheelie angle. Riders keep their weight and head level with the ground, not with the bike */
@@ -281,6 +413,7 @@ function drawRider(c,p,{pa,pb,grip}){
  to([-19,-30],-.12,sd);
  to([-7,-32],-.6,fb);
  hip=[hip[0],hip[1]-arc(sf)*3-arc(sd)*7-arc(fb)*5];
+ if(snow){hip=snow.hip;tor=snow.tor}
  let sh=dir(hip,tor,TL);
  /* who is still holding the bars */
  const hold=[Math.max(nh,sg*0,ss*0,sf),Math.max(nh,sg,ss)];
@@ -310,6 +443,7 @@ function drawRider(c,p,{pa,pb,grip}){
   if(i===1){go([-18,-24],sg);go(dir(sh,-1.9+Math.sin((p.t||0)*5)*.15,29),ss);go(dir(sh,-2.1,26),sd*.0)}
   else go(dir(sh,-1.5,29),sf);                 /* switch: one hand thrown back for balance */
   return clampTo(sh,h,31.5)});
+ if(snow){const h=snow.hands(sh);for(let i=0;i<2;i++){feet[i]=snow.feet[i];hands[i]=clampTo(sh,h[i],31.5)}}
  for(let i=0;i<2;i++)feet[i]=clampTo(hip,feet[i],45.5);
  const shade=(col,far)=>far?bot.dark:col;
  const leg=(i,far)=>{
@@ -388,7 +522,7 @@ function drawRider(c,p,{pa,pb,grip}){
  c.restore();
  arm(1,false);
 }
-const pose=o=>({cr:0,cf:0,rot:0,crank:.5,whip:0,bar:0,superman:0,nohand:0,nofoot:0,cancan:0,seat:0,table:0,seatstand:0,knees:0,saddle:0,footbars:0,switchf:0,stand:0,lean:0,crouch:0,speed:0,t:0,lift:0,...o});
+const pose=o=>({cr:0,cf:0,rot:0,crank:.5,whip:0,bar:0,superman:0,nohand:0,nofoot:0,cancan:0,seat:0,table:0,xup:0,turndown:0,tobog:0,turn360:0,heel:0,bri:0,finger:0,peg:0,ice:0,tooth:0,g5050:0,board:0,safety:0,mute:0,japan:0,tailg:0,indy:0,melon:0,method:0,stale:0,cork:0,r5050:0,rslide:0,slide:0,press:0,seatstand:0,knees:0,saddle:0,footbars:0,switchf:0,stand:0,lean:0,crouch:0,speed:0,t:0,lift:0,...o});
 
 /* ---------- scenery ---------- */
 const rand=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
@@ -441,13 +575,14 @@ function panel(){
  const H=t=>`<h3>${t}</h3>`;let h='';
  if(tab==='market'){h=`<h3>Your cash: ${money(S.cash)}</h3><p class="help">Land tricks, flips and wheelies to earn cash. Click a bike to see it, then buy it.</p>`;
   if(viewing&&!has(viewing)){const b=BIKES[viewing],short=b.price-S.cash;h+=`<button class="go" data-buy="${viewing}" ${short>0?'disabled style="filter:grayscale(1);opacity:.6"':''}>${short>0?`${b.name}: need ${money(short)} more`:`Buy ${b.name} for ${money(b.price)}`}</button>`}
-  for(const br of['Marin','Canyon','Santa Cruz','Surron'])h+=H(br)+'<div class="grid">'+Object.entries(BIKES).filter(([k,b])=>b.price&&b.brand===br).map(([k,b])=>`<button data-view="${k}" class="${(viewing||S.bike)===k?'on':''}"><span class="chip" style="background:${b.col}"></span><b>${b.name}</b><br><span class="help">${b.cat}</span><br><b style="color:#7ee08a">${has(k)?'✓ Owned':money(b.price)}</b></button>`).join('')+'</div>';
+  for(const br of['Marin','Canyon','Santa Cruz','Surron','More MTBs','BMX','Scooters','Skis','Snowboards'])h+=H(br)+'<div class="grid">'+Object.entries(BIKES).filter(([k,b])=>b.price&&(b.group||b.brand)===br).map(([k,b])=>`<button data-view="${k}" class="${(viewing||S.bike)===k?'on':''}"><span class="chip" style="background:${b.col}"></span><b>${b.name}</b><br><span class="help">${b.cat}</span><br><b style="color:#7ee08a">${has(k)?'✓ Owned':money(b.price)}</b></button>`).join('')+'</div>';
  }
- if(tab==='bike')h=H('Your bikes')+opts('bike',Object.entries(BIKES).filter(([k])=>has(k)).map(([k,b])=>[k,`<span class="chip" style="background:${b.col}"></span><b>${b.name}</b><br><span class="help">${b.cat} · ${b.fork}/${b.rear||'no rear'}${b.rear?' mm':''}</span>`]),'grid')+'<p class="help">In-game handling is made up for fun, not measured from the real bikes.</p>';
+ if(tab==='bike')h=H('Your bikes')+opts('bike',Object.entries(BIKES).filter(([k])=>has(k)).map(([k,b])=>[k,`<span class="chip" style="background:${b.col}"></span><b>${b.name}</b><br><span class="help">${b.cat}${b.snow?'':b.rigid?' · rigid':` · ${b.fork}/${b.rear||'no rear'}${b.rear?' mm':''}`}</span>`]),'grid')+'<p class="help">In-game handling is made up for fun, not measured from the real bikes.</p>';
  if(tab==='clothes')h=H('Baggy jeans')+wear('bottom',BOTTOMS,'jeans')+H('Baggy sweatpants')+wear('bottom',BOTTOMS,'sweat')+H('Cargo pants')+wear('bottom',BOTTOMS,'cargo')+H('Baggy shorts')+wear('bottom',BOTTOMS,'short')+H('Baggy t-shirt')+wear('top',TOPS,'tee')+H('Baggy hoodie')+wear('top',TOPS,'hood')+H('Flannel')+wear('top',TOPS,'flan')+H('MTB jersey')+wear('top',TOPS,'jers')+H('Shoes')+opts('shoes',Object.entries(SHOES).map(([v,n])=>[v,`<span class="chip" style="background:${v}"></span>${n}`]))+H('Gloves')+opts('gloves',Object.entries(GLOVES).map(([v,n])=>[v,`<span class="chip" style="background:${v}"></span>${n}`]))+H('Helmet style')+opts('helmet',[['full','Full face'],['half','Half shell']])+H('Helmet color')+sw('helmetCol')+H('Extra')+opts('extra',[['goggles','Goggles'],['backpack','Backpack'],['nothing','Nothing']])+H('Skin')+sw('skin',['#f5d0b0','#e3ac82','#c98d62','#9a6240','#6b4128','#472a1a']);
  if(tab==='look')h=H('Frame')+sw('frame',COLORS,`<button data-set="frame" data-v="stock" class="${S.frame==='stock'?'on':''}">Stock</button>`)+H('Fork')+sw('forkCol')+H('Rims')+sw('rim')+H('Saddle')+sw('seatCol')+H('Grips')+sw('gripCol')+H('Shock accent')+sw('spring')+H('Tire sidewall')+opts('wall',[['black','Black'],['tan','Tan wall']]);
- if(tab==='tune'){const B=BIKES[S.bike];h=sl('fork','Fork travel',80,200,'short','plush',' mm')+(B.rear?sl('rear','Rear travel',80,200,'short','plush',' mm')+H('Rear shock')+opts('shock',[['air','Air (poppy)'],['coil','Coil (plush)']]):'<p class="help">This bike is a hardtail, so there is no rear shock.</p>')+sl('stiff','Spring stiffness',0,100,'soft','firm')+sl('damp','Rebound damping',0,100,'bouncy','controlled')+(B.moto?`<h3>Top speed: <span id="v_kmh">${Math.round(vmax()*3.6/60)} km/h</span></h3><input type="range" min="30" max="110" value="${Math.round(vmax()*3.6/60)}" data-sl="kmh" data-u=" km/h" aria-label="Top speed"><div class="help" style="display:flex;justify-content:space-between"><span>chill</span><span>flat out</span></div>`+sl('gear','Throttle',0,100,'punchy','smooth'):sl('gear','Gearing',0,100,'quick acceleration','top speed'))+H('Tires')+opts('tire',Object.entries(TIRES).map(([k,t])=>[k,t.name]))+H('Wheels')+opts('size',[['27.5','27.5"'],['mullet','Mullet (29 front)'],['29','29"']])+'<p></p><button data-stock="1">Reset suspension to stock</button>'}
- if(tab==='trail')h=opts('trail',TRAILS.map((t,i)=>[i,`<b>${t.name}</b><br><span class="help">${t.info?t.info+'<br>':''}Best: ${S.best[i]||0}</span>`]),'grid');
+ if(tab==='tune'&&BIKES[S.bike].rigid)h='<p class=\"help\">This ride is rigid, so there is no suspension to tune.</p>'+sl('gear','Gearing',0,100,'quick acceleration','top speed');
+ else if(tab==='tune'){const B=BIKES[S.bike];h=sl('fork','Fork travel',80,200,'short','plush',' mm')+(B.rear?sl('rear','Rear travel',80,200,'short','plush',' mm')+H('Rear shock')+opts('shock',[['air','Air (poppy)'],['coil','Coil (plush)']]):'<p class="help">This bike is a hardtail, so there is no rear shock.</p>')+sl('stiff','Spring stiffness',0,100,'soft','firm')+sl('damp','Rebound damping',0,100,'bouncy','controlled')+(B.moto?`<h3>Top speed: <span id="v_kmh">${Math.round(vmax()*3.6/60)} km/h</span></h3><input type="range" min="30" max="110" value="${Math.round(vmax()*3.6/60)}" data-sl="kmh" data-u=" km/h" aria-label="Top speed"><div class="help" style="display:flex;justify-content:space-between"><span>chill</span><span>flat out</span></div>`+sl('gear','Throttle',0,100,'punchy','smooth'):sl('gear','Gearing',0,100,'quick acceleration','top speed'))+H('Tires')+opts('tire',Object.entries(TIRES).map(([k,t])=>[k,t.name]))+H('Wheels')+opts('size',[['27.5','27.5"'],['mullet','Mullet (29 front)'],['29','29"']])+'<p></p><button data-stock="1">Reset suspension to stock</button>'}
+ if(tab==='trail')h=(BIKES[S.bike].snow?'<p class="help">Skis and snowboards only run on the snow maps.</p>':'')+opts('trail',TRAILS.map((t,i)=>[i,`<b>${t.name}</b><br><span class="help">${t.info?t.info+'<br>':''}Best: ${S.best[i]||0}</span>`]),'grid');
  $('panel').innerHTML=h;preview();
 }
 function preview(){
@@ -468,9 +603,9 @@ function paint(){
  drawRig(c,pose({cr:g.tr*.25,cf:g.tf*.25,rot:.3}));c.restore();
  c.fillStyle='#0009';c.beginPath();c.roundRect(12,12,230,48,10);c.fill();
  c.textAlign='left';c.fillStyle='#fff';c.font='800 15px system-ui';c.fillText(g.B.name,24,32);
- c.fillStyle='#ffc233';c.font='12px system-ui';c.fillText(`${g.B.cat} · ${S.fork} mm front${g.B.rear?' / '+S.rear+' mm rear':' · hardtail'}`,24,50);
+ c.fillStyle='#ffc233';c.font='12px system-ui';c.fillText(`${g.B.cat}${g.B.snow?'':g.B.rigid?' · rigid':` · ${S.fork} mm front${g.B.rear?' / '+S.rear+' mm rear':' · hardtail'}`}`,24,50);
 }
-const stock=()=>{const B=BIKES[S.bike];S.fork=B.fork;if(B.rear)S.rear=B.rear};
+const stock=()=>{const B=BIKES[S.bike];if(!B.rigid)S.fork=B.fork;if(B.rear)S.rear=B.rear};
 $('garage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;viewing=null;panel()}
  else if(b.dataset.view){const k=b.dataset.view;if(has(k)){S.bike=k;viewing=null;stock();save()}else viewing=k;panel();scrollTo(0,0)}
@@ -489,6 +624,31 @@ function build(t){
  if(t.kind==='road'){add(900,u=>0);t.finish=Infinity;return}
  t.features=[];
  const mark=(type,fn)=>{const x0=(H.length-1)*STEP;fn();t.features.push({type,x0,x1:(H.length-1)*STEP})};
+ if(t.sn){
+  const d=t.drop,run=len=>add(len,u=>u*len*d);
+  add(500,u=>ease(u)*110);let n=0;
+  while(H.length*STEP<t.len){
+   if(t.kind==='snowpark'){const h=46+(n%3)*14;
+    run(420);add(210,u=>-h*u*u);add(130+(n%3)*40,u=>h*.6*ease(u));add(380,u=>h*.4*ease(u)+u*380*(d+.17));run(200);
+    if(n%3===2){mark('rail',()=>add(380,u=>u*380*.06));run(150)}}
+   else{const kind=n%3;
+    run(260);mark('rampup',()=>add(80,u=>-24*ease(u)));
+    mark(kind===1?'ledge':'rail',()=>add(kind===2?560:420,u=>u*(kind===2?560:420)*(kind===2?.12:.04)));
+    add(90,u=>24*ease(u)+u*90*d);run(160);
+    if(kind===2){add(170,u=>-34*u*u);add(280,u=>34*ease(u)+u*280*(d+.1))}}
+   n++}
+  t.finish=H.length*STEP;add(900,u=>0);return}
+ if(t.kind==='park'){
+  add(400,u=>0);mark('drop',()=>add(260,u=>ease(u)*70));add(250,u=>0);
+  let n=0;
+  while(H.length*STEP<t.len){
+   const part=n++%4;
+   if(part===0){add(220,u=>0);mark('rampup',()=>add(80,u=>-28*ease(u)));mark('rail',()=>add(440,u=>0));add(80,u=>28*ease(u));add(200,u=>0)}
+   else if(part===1){add(200,u=>0);mark('quarter',()=>add(170,u=>-66*u*u));add(90,u=>0);mark('bank',()=>add(240,u=>66*ease(u)));add(220,u=>0)}
+   else if(part===2){add(180,u=>0);mark('rampup',()=>add(70,u=>-22*ease(u)));mark('ledge',()=>add(340,u=>0));add(70,u=>22*ease(u));add(220,u=>0)}
+   else{add(220,u=>0);mark('quarter',()=>add(130,u=>-48*u*u));add(110,u=>14*ease(u));mark('bank',()=>add(220,u=>34*ease(u)));add(200,u=>0)}
+  }
+  t.finish=H.length*STEP;add(900,u=>0);return}
  if(t.kind==='pump'){
   /* start hill, then laps: a rhythm of even rollers, a banked turn, rollers, a tabletop */
   mark('start',()=>{add(160,u=>0);add(360,u=>ease(u)*110)});add(120,u=>0);
@@ -527,11 +687,21 @@ const slope=x=>Math.atan2(ground(x+8)-ground(x-8),16);
 const keys={},G=900;let P,parts=[],running=false,last=0,acc=0,clock=0;
 const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const HOLD=['superman','nohand','nofoot','cancan','seat','table'];
+/* BMX and scooters have their own trick sets, mapped onto the same buttons */
+const SETS={
+ bmx:{whip:'whip',superman:'xup',bar:'bar',nohand:'turndown',nofoot:'tobog',cancan:'turn360',seat:'peg',table:'ice',pump:'tooth'},
+ scoot:{whip:'whip',superman:'heel',bar:'bar',nohand:'bri',nofoot:'finger',cancan:'turn360',seat:'g5050',table:'board'},
+ ski:{whip:'safety',superman:'mute',bar:'japan',nohand:'tailg',nofoot:'cork',cancan:'turn360',seat:'r5050',table:'rslide',pump:'press'},
+ board:{whip:'indy',superman:'melon',bar:'method',nohand:'stale',nofoot:'tailg',cancan:'turn360',seat:'r5050',table:'slide',pump:'press'}};
+const GRAB=['safety','mute','japan','tailg','indy','melon','method','stale'];
+const SPIN={whip:1.9,bar:2.6,heel:1.9,bri:1.6,finger:1.7,turn360:1.5,cork:1.35};
+const GRIND=['peg','ice','tooth','g5050','board','r5050','rslide','slide','press'];
+
 /* wheelie road tricks, mapped onto the Q W E A S buttons */
 const ROAD={seatstand:'whip',knees:'superman',saddle:'bar',footbars:'nohand',switchf:'nofoot'};
 function reset(){
  const t=TRAILS[S.trail];build(t);parts=[];
- P=pose({x:120,y:ground(120)-45,vx:60,vy:0,a:slope(120),w:0,crank:0,air:0,spin:0,done:{},wheelie:false,ww:0,wh:0,wx:0,wv:0,wtime:0,grace:0,rearOn:false,score:0,msg:t.kind==='road'?'↑ + ← to lift, ↓ to save it':'Hold ↑ to drop in!',msgT:2.5,crash:0,time:0,finished:false,hopT:0,trail:t});
+ P=pose({x:120,y:ground(120)-45,vx:60,vy:0,a:slope(120),w:0,crank:0,air:0,spin:0,done:{},gname:'',gtime:0,wheelie:false,ww:0,wh:0,wx:0,wv:0,wtime:0,grace:0,rearOn:false,score:0,msg:t.sn&&BIKES[S.bike].snow?'Hold ↑ to push off!':t.kind==='road'?'↑ + ← to lift, ↓ to save it':'Hold ↑ to drop in!',msgT:2.5,crash:0,time:0,finished:false,hopT:0,trail:t});
 }
 function say(m,t=2){P.msg=m;P.msgT=t}
 function puff(x,y,n,spread,col){if(S.lite)n=Math.min(n,3);for(let i=0;i<n&&parts.length<260;i++)parts.push({x:x+(Math.random()-.5)*14,y,vx:(Math.random()-.7)*spread,vy:-Math.random()*spread*.6,life:.35+Math.random()*.5,max:.85,r:1.5+Math.random()*3,col})}
@@ -541,6 +711,14 @@ function tricks(dt,ok){
  P.lift+=((P.wheelie?Math.max(0,P.wh):0)-P.lift)*Math.min(1,dt*10);
  if(P.trail.kind==='road'){
   for(const k in ROAD){const want=ok&&P.wheelie&&K[ROAD[k]]?1:0;P[k]+=Math.sign(want-P[k])*Math.min(Math.abs(want-P[k]),dt*5);if(P[k]>.92)P.done[k]=1}
+  return}
+ if(B.set){
+  const set=SETS[B.set];
+  for(const src in set){const k=set[src];
+   if(GRIND.includes(k))continue;
+   if(SPIN[k]){if(P[k]>0||(ok&&K[src])){P[k]+=dt*SPIN[k]*B.spin;if(P[k]>=1){P[k]=0;P.done[k]=(P.done[k]||0)+1}}}
+   else{const want=ok&&K[src]?1:0;P[k]+=Math.sign(want-P[k])*Math.min(Math.abs(want-P[k]),dt*5);if(P[k]>.92)P.done[k]=1}
+  }
   return}
  for(const k of HOLD){
   const want=ok&&K[k]?1:0;
@@ -552,7 +730,7 @@ function tricks(dt,ok){
   if(P[k]>0||(ok&&K[k])){P[k]+=dt*(k==='bar'?2.6:1.9)*B.spin;if(P[k]>=1){P[k]=0;P.done[k]=(P.done[k]||0)+1}}
  }
 }
-const busy=()=>P.whip>.08&&P.whip<.9||P.bar>.1&&P.bar<.88||Math.max(...HOLD.map(k=>P[k]),...Object.keys(ROAD).map(k=>P[k]))>.4;
+const busy=()=>P.whip>.08&&P.whip<.9||P.bar>.1&&P.bar<.88||['heel','bri','finger','turn360','cork'].some(k=>P[k]>.1&&P[k]<.88)||Math.max(P.xup,P.turndown,P.tobog,...GRAB.map(k=>P[k]))>.4||Math.max(...HOLD.map(k=>P[k]),...Object.keys(ROAD).map(k=>P[k]))>.4;
 function finishCheck(dt){
  if(P.finished||P.crash)return;P.time+=dt;
  if(P.x>P.trail.finish){
@@ -602,15 +780,32 @@ function wheelStep(dt){
   P.wheelie=false;P.wh=0;
   if(busy())crash('Front wheel down mid-trick.');
   else{if(P.wtime>.6)P.done.wheelie=1;land()}
-  P.done={};P.whip=P.bar=0;
+  P.done={};P.whip=P.bar=P.heel=P.bri=P.finger=P.turn360=P.cork=0;
  }
  finishCheck(dt);
 }
+/* grinds only work on a rail or ledge */
+function grinding(dt,contact){
+ const B=BIKES[S.bike],was=P.gname;let now='';
+ if(B.set&&contact&&!P.crash&&(P.trail.features||[]).some(f=>(f.type==='rail'||f.type==='ledge')&&P.x>f.x0-14&&P.x<f.x1+14)){
+  const set=SETS[B.set];for(const src in set)if(GRIND.includes(set[src])&&keys[src]){now=set[src];break}}
+ for(const k of GRIND)P[k]+=((k===now?1:0)-P[k])*Math.min(1,dt*14);
+ if(now){
+  P.gname=now;P.gtime+=dt;P.done[now]=1;P.grace=.25;
+  if(Math.random()<dt*70)puff(P.x+(Math.random()-.5)*B.half*2,ground(P.x)-2,1,190,'#ffd34d');
+ }else if(was){
+  P.gname='';
+  /* rolled or dropped off: bank it now, or carry it into the air for a bigger combo */
+  if(contact&&!P.crash){if(busy())crash('Came off the grind mid-trick.');else land();P.done={};P.air=0;P.spin=0;P.gtime=0}
+  else{P.grace=.3;P.air=Math.max(P.air,.09)}
+ }
+}
+const tireNow=()=>BIKES[S.bike].snow?{roll:.035,grip:.8}:TIRES[S.tire];
 function step(dt){
  if(P.wheelie&&!P.crash&&!P.finished){wheelStep(dt);return}
- if(!P.crash&&!P.finished&&keys.gas&&keys.lb&&!keys.brake&&P.rearOn&&P.air<.05){
+ if(!P.crash&&!P.finished&&!BIKES[S.bike].snow&&keys.gas&&keys.lb&&!keys.brake&&P.rearOn&&P.air<.05){
   P.wheelie=true;P.fromWheelie=true;P.ww=0;P.wdist=0;P.wh=Math.max(0,Math.min(.6,norm(slope(P.x)-P.a)));P.wx=P.x-geo().half*Math.cos(P.a);P.wv=Math.max(0,P.vx);P.wtime=0;P.done={};return}
- const g=geo(),B=g.B,T=TIRES[S.tire];
+ const g=geo(),B=g.B,T=tireNow();
  const dead=P.crash>0, K=dead||P.finished?{}:keys;
  const cos=Math.cos(P.a),sin=Math.sin(P.a),up=[sin,-cos];
  const m=B.weight, coil=S.shock==='coil';
@@ -673,7 +868,7 @@ function step(dt){
 
  P.rearOn=rearOn;P.grace-=dt;
  const air=!contact;
- tricks(dt,P.air>.08);
+ tricks(dt,P.air>.08);grinding(dt,contact);
  if(air){P.air+=dt;P.spin+=P.w*dt}
  else if(P.grace<=0){
   if(P.air>.18&&!dead){
@@ -683,7 +878,7 @@ function step(dt){
    else if(busy())crash('Landed mid-trick.');
    else land();
   }
-  if(!P.crash){P.air=0;P.spin=0;P.done={};P.fromWheelie=false;P.whip=P.bar=0}
+  if(!P.crash){P.air=0;P.spin=0;P.done={};P.fromWheelie=false;P.gtime=0;P.whip=P.bar=P.heel=P.bri=P.finger=P.turn360=P.cork=0}
  }
  const hx=P.x+4*cos+59*sin, hy=P.y+4*sin-59*cos;
  if(hy>ground(hx))crash('Head first!');
@@ -692,15 +887,21 @@ function step(dt){
  lerp('stand',air||lean||!K.gas?1:0,7);lerp('lean',lean,10);lerp('crouch',Math.min(1,(P.cf/g.tf+P.cr/g.tr)*.6),12);
  P.rot+=v*dt/g.Rr; if(K.gas&&contact)P.crank+=dt*9;
  P.speed=Math.hypot(P.vx,P.vy);P.t+=dt;
- if(rearOn&&Math.abs(v)>160&&Math.random()<dt*(K.brake?70:Math.abs(v)/28))puff(P.x-g.half,ground(P.x-g.half)-2,1,K.brake?150:80,P.trail.dirt[0]);
+ if(rearOn&&Math.abs(v)>(B.snow?60:160)&&Math.random()<dt*(K.brake?70:Math.abs(v)/28))puff(P.x-g.half,ground(P.x-g.half)-2,1,K.brake?150:80,P.trail.dirt[0]);
  finishCheck(dt);
 }
-const NAMES={superman:['Superman',600],nohand:['No Hander',350],nofoot:['No Footer',350],cancan:['Can-Can',400],seat:['Seat Grab',400],table:['Tabletop',500],whip:['Tailwhip',700],bar:['Barspin',450],wheelie:['Wheelie',0],seatstand:['Seat Stand',600],knees:['Knee Knockers',450],saddle:['Side Saddle',500],footbars:['Foot Over Bars',550],switchf:['Switch',400]};
+const NAMES={superman:['Superman',600],nohand:['No Hander',350],nofoot:['No Footer',350],cancan:['Can-Can',400],seat:['Seat Grab',400],table:['Tabletop',500],whip:['Tailwhip',700],bar:['Barspin',450],wheelie:['Wheelie',0],seatstand:['Seat Stand',600],knees:['Knee Knockers',450],saddle:['Side Saddle',500],footbars:['Foot Over Bars',550],switchf:['Switch',400],
+ xup:['X-Up',400],turndown:['Turndown',600],tobog:['Toboggan',500],turn360:['360',650],heel:['Heelwhip',700],bri:['Briflip',850],finger:['Finger Whip',750],
+ peg:['Double Peg Grind',600],ice:['Icepick Grind',750],tooth:['Toothpick Grind',750],g5050:['50-50 Grind',550],board:['Boardslide',700],buttercup:['Buttercup',2800],
+ safety:['Safety Grab',400],mute:['Mute Grab',550],japan:['Japan Grab',700],tailg:['Tail Grab',500],indy:['Indy Grab',450],melon:['Melon Grab',500],method:['Method',750],stale:['Stalefish',650],cork:['Cork',900],
+ r5050:['50-50',550],rslide:['Rail Slide',700],slide:['Boardslide',700],press:['Nose Press',650]};
 function land(){
  const list=[];let pts=0;
  const flips=Math.floor((Math.abs(P.spin)+1.1)/6.283);
  if(flips){list.push((flips>1?flips+'x ':'')+(P.spin<0?'Backflip':'Frontflip'));pts+=flips*900}
- for(const k in P.done){const n=P.done[k];const w=k==='wheelie';list.push(w?`Wheelie ${P.wtime.toFixed(1)}s`:(n>1?n+'x ':'')+NAMES[k][0]);pts+=w?Math.round(P.wtime*300):NAMES[k][1]*n}
+ if(BIKES[S.bike].set==='scoot'&&P.done.whip>=2&&P.done.bri){P.done.buttercup=1;delete P.done.bri;P.done.whip-=2;if(!P.done.whip)delete P.done.whip}
+ if(GRIND.some(k=>P.done[k]))pts+=Math.round((P.gtime||0)*400);P.gtime=0;
+ for(const k in P.done){const n=P.done[k];const w=k==='wheelie';list.push(w?`Wheelie ${P.wtime.toFixed(1)}s`:k==='turn360'?`${360*n} Spin`:k==='cork'?`Cork ${360*n}`:(n>1?n+'x ':'')+NAMES[k][0]);pts+=w?Math.round(P.wtime*300):NAMES[k][1]*n}
  const paid=flips||Object.keys(P.done).length;P.wtime=P.done.wheelie?0:P.wtime;
  const half=P.fromWheelie||P.done.wheelie;P.fromWheelie=false;
  if(P.air>.7){pts+=Math.round(P.air*100);if(!list.length)list.push('Big air')}
@@ -736,6 +937,18 @@ function behind(x0,x1,t){
 function features(x0,x1,t){
  for(const f of t.features||[]){
   if(f.x1<x0-60||f.x0>x1+60)continue;
+  if(t.sn){const q=featurePts(f),down=(d,col,w)=>line(ctx,q.map(v=>[v[0],v[1]+d]),col,w);
+   if(f.type==='rail'){down(17,'#8fa6c4',12);for(let x=f.x0+25;x<f.x1;x+=70)line(ctx,[[x,ground(x)+3],[x,ground(x)+26]],'#3a3d44',5);down(2,'#e8423a',7);down(0,'#ffd5d0',1.6)}
+   if(f.type==='ledge'){down(13,'#2f6fe0',22);down(2,'#17181c',5);down(0,'#dfe3e8',1.6);for(let x=f.x0+40;x<f.x1;x+=80)disc(ctx,x,ground(x)+15,5,'#ffc233')}
+   if(f.type==='rampup')down(2,'#b9d4ee',4);
+   continue}
+  if(t.kind==='park'){
+   const q=featurePts(f);
+   if(f.type==='quarter'||f.type==='bank'||f.type==='rampup'||f.type==='drop'){line(ctx,q.map(v=>[v[0],v[1]+3]),'#d99a55',7);line(ctx,q,'#f0c088',1.5)}
+   if(f.type==='quarter'){const v=q[q.length-1];disc(ctx,v[0],v[1]+1,4.5,'#eef1f5')}
+   if(f.type==='rail'){const y=ground(f.x0+10);ctx.fillStyle='#4d515b';ctx.fillRect(f.x0,y+7,f.x1-f.x0,26);for(let x=f.x0+20;x<f.x1;x+=70)line(ctx,[[x,y+3],[x,y+31]],'#8b929a',5);line(ctx,q.map(v=>[v[0],v[1]+2]),'#e8423a',7);line(ctx,q,'#ffd5d0',1.6)}
+   if(f.type==='ledge'){const y=ground(f.x0+10);ctx.fillStyle='#c4c8ce';ctx.fillRect(f.x0,y+2,f.x1-f.x0,24);for(let x=f.x0+60;x<f.x1;x+=60)line(ctx,[[x,y+6],[x,y+25]],'#9a9ea6',2);line(ctx,q.map(v=>[v[0],v[1]+2]),'#3a3d44',5);line(ctx,q,'#dfe3e8',1.6)}
+   continue}
   const p=featurePts(f),a=p[0],b=p[p.length-1],len=f.x1-f.x0;
   const at=x=>a[1]+(b[1]-a[1])*(x-f.x0)/len;
   const planks=()=>{line(ctx,p.map(q=>[q[0],q[1]+7]),'#4a2f1a',16);line(ctx,p.map(q=>[q[0],q[1]+5]),'#c08a52',10);
@@ -766,6 +979,15 @@ function features(x0,x1,t){
  }
 }
 function scenery(x0,x1,t){if(S.lite)return;
+ if(t.sn){for(let i=Math.floor(x0/240)-1;i*240<x1+80;i++){const x=i*240+rand(i)*150,y=ground(x)+6;
+   if((t.features||[]).some(f=>x>f.x0-60&&x<f.x1+60))continue;
+   if(rand(i+50)<.6){const h=80+rand(i+7)*80;pine(ctx,x,y,h,t.pine);for(let k=0;k<4;k++)line(ctx,[[x-h*.04*(k+1),y-h+h*.2*(k+1)],[x,y-h+h*.13*(k+1)],[x+h*.04*(k+1),y-h+h*.2*(k+1)]],'#fff',2.4)}
+   else{line(ctx,[[x,y],[x,y-60]],'#ff6a1f',3);poly(ctx,[[x,y-60],[x+26,y-52],[x,y-44]],i%2?'#2f6fe0':'#ff6a1f')}}
+  return}
+ if(t.kind==='park'){for(let i=Math.floor(x0/300)-1;i*300<x1+80;i++){const x=i*300,y=ground(x)+40;
+   ctx.fillStyle=['#5b6b86','#7a6486','#4f7a7a'][((i%3)+3)%3];ctx.fillRect(x+10,y-170,210,170);
+   ctx.font='italic 900 34px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#17181c';const tag=['SEND IT','SHRED','GRIND','STYLE'][((i%4)+4)%4],col=['#ffc233','#ec4899','#4cc36b','#22b8cf'][((i%4)+4)%4];ctx.strokeText(tag,x+115,y-105);ctx.fillStyle=col;ctx.fillText(tag,x+115,y-105);
+   for(let k=0;k<=260;k+=20)line(ctx,[[x+k,y-70],[x+k,y]],'#dfe6ee55',1.2);line(ctx,[[x,y-70],[x+300,y-70]],'#dfe6eeaa',3);line(ctx,[[x,y-35],[x+300,y-35]],'#dfe6ee55',1.2)}return}
  if(t.kind==='road'){for(let i=Math.floor(x0/420)-1;i*420<x1+80;i++){const x=i*420,y=ground(x);line(ctx,[[x,y],[x,y-150],[x+26,y-156]],'#22232b',4);disc(ctx,x+28,y-153,6,'#ffe9a0');disc(ctx,x+28,y-153,16,'#ffe9a022')}return}
  for(let i=Math.floor(x0/170)-1;i*170<x1+80;i++){
   const x=i*170+rand(i)*120,y=ground(x)+6,r=rand(i+50);
@@ -783,10 +1005,12 @@ function terrain(x0,x1,bot,t){
  ctx.fillStyle=gr;body();ctx.fill();
  if(!S.lite){ctx.save();body();ctx.clip();
  line(ctx,pts.map(p=>[p[0],p[1]+46]),'#0002',14);line(ctx,pts.map(p=>[p[0],p[1]+108]),'#0002',24);
- for(let i=Math.floor(x0/26);i*26<x1;i++)for(let k=0;k<3;k++){const x=i*26+rand(i*3+k)*26,y=ground(x)+20+rand(i*5+k*11)*150;ctx.fillStyle=rand(i+k*7)<.5?'#0003':'#fff2';ctx.beginPath();ctx.ellipse(x,y,1.5+rand(i+k)*4,1.2+rand(i-k)*2.5,0,0,7);ctx.fill()}
+ if(!t.sn)for(let i=Math.floor(x0/26);i*26<x1;i++)for(let k=0;k<3;k++){const x=i*26+rand(i*3+k)*26,y=ground(x)+20+rand(i*5+k*11)*150;ctx.fillStyle=rand(i+k*7)<.5?'#0003':'#fff2';ctx.beginPath();ctx.ellipse(x,y,1.5+rand(i+k)*4,1.2+rand(i-k)*2.5,0,0,7);ctx.fill()}
  ctx.restore();}
  line(ctx,pts.map(p=>[p[0],p[1]+5]),t.kind==='road'?'#8b8f96':'#d5a26c',10);
  line(ctx,pts.map(p=>[p[0],p[1]+1.5]),t.grass,4);
+ if(t.sn){line(ctx,pts.map(p=>[p[0],p[1]+4]),'#ffffff',9);line(ctx,pts.map(p=>[p[0],p[1]+13]),'#cfe3f6',7);return}
+ if(t.kind==='park'){line(ctx,pts.map(p=>[p[0],p[1]+4]),'#d7dbe0',8);for(let i=Math.floor(x0/180);i*180<x1;i++)line(ctx,[[i*180,ground(i*180)+10],[i*180,ground(i*180)+120]],'#0002',2);return}
  if(t.kind==='pump'){line(ctx,pts.map(p=>[p[0],p[1]+22]),t.grass,8);line(ctx,pts.map(p=>[p[0],p[1]+8]),'#3a3d44',17);line(ctx,pts.map(p=>[p[0],p[1]+.5]),'#f4f4f0',2.6);return}
  if(t.kind==='road'){for(let i=Math.floor(x0/80);i*80<x1;i++)line(ctx,[[i*80,ground(i*80)+22],[i*80+36,ground(i*80+36)+22]],'#ffd34d',4);return}
  if(S.lite)return;
@@ -834,13 +1058,19 @@ function loop(now){
  render(dt);requestAnimationFrame(loop);
 }
 const HINT=$('keys').textContent;
+const BTN=['whip','superman','bar','nohand','nofoot','cancan','seat','table','pump'];
+const BTNTEXT=Object.fromEntries(BTN.map(k=>[k,document.querySelector(`[data-k=${k}]`).innerHTML]));
+const KEYCAP={whip:'Q',superman:'W',bar:'E',nohand:'A',nofoot:'S',cancan:'D',seat:'Z',table:'X',pump:'C'};
 function labels(){
- const road=TRAILS[S.trail].kind==='road';
- $('keys').textContent=road?'↑ throttle · ↓ brake · ← lean back · → lean forward · Space hop  |  Q seat stand · W knee knockers · E side saddle · A foot over bars · S switch':HINT;
- const set=(k,a,b)=>document.querySelector(`[data-k=${k}]`).innerHTML=road?b:a;
- set('whip','Tail<br>whip','Seat<br>stand');set('superman','Super<br>man','Knee<br>knock');set('bar','Bar<br>spin','Side<br>saddle');set('nohand','No<br>hands','Foot<br>bars');set('nofoot','No<br>feet','Switch');
+ const road=TRAILS[S.trail].kind==='road',set=BIKES[S.bike].set;
+ const map=road?Object.fromEntries(Object.entries(ROAD).map(([name,src])=>[src,name])):set?SETS[set]:null;
+ $('keys').textContent=road?'↑ throttle · ↓ brake · ← lean back · → lean forward · Space hop  |  Q seat stand · W knee knockers · E side saddle · A foot over bars · S switch'
+  :set?'↑ go · ↓ brake · ← → lean · Space hop  |  '+Object.entries(map).map(([src,n])=>KEYCAP[src]+' '+NAMES[n][0]).join(' · ')+'  (last three: on rails)':HINT;
+ for(const k of BTN)document.querySelector(`[data-k=${k}]`).innerHTML=map&&map[k]?NAMES[map[k]][0].replace(' ','<br>'):BTNTEXT[k];
 }
-function start(){viewing=null;labels();$('garage').style.display='none';$('game').style.display='block';resize();reset();cam={x:P.x,y:P.y};if(!running){running=true;last=performance.now();acc=0;requestAnimationFrame(loop)}document.activeElement?.blur()}
+function start(){viewing=null;
+ if(BIKES[S.bike].snow&&!TRAILS[S.trail].sn){S.trail=TRAILS.findIndex(t=>t.sn);save()}
+ labels();$('garage').style.display='none';$('game').style.display='block';resize();reset();cam={x:P.x,y:P.y};if(!running){running=true;last=performance.now();acc=0;requestAnimationFrame(loop)}document.activeElement?.blur()}
 function garage(){running=false;$('game').style.display='none';$('garage').style.display='block';for(const k in keys)keys[k]=false;panel()}
 $('go').onclick=start;
 $('gfx').textContent=S.lite?'Graphics: Fast':'Graphics: High';
