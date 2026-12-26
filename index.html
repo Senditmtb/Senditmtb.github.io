@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Send It MTB</title>
-<meta name="claude:search" content="A 2D side-scrolling mountain bike game with a garage for choosing one of ten popular bikes, picking baggy clothes and a helmet, and tuning suspension. Ride three trails, hit jumps, and land flips and tricks for points.">
+<meta name="claude:search" content="A 2D side-scrolling mountain bike game with a garage for choosing one of ten popular bikes, picking baggy clothes and a helmet, and tuning suspension. Buy more bikes with trick cash, ride trails, a pump track and a wheelie road, hit jumps, and land flips and tricks for points.">
 <style>
 :root{--bg:#0f1a17;--card:#1b2b25;--ink:#f3f1e8;--mute:#9fb5aa;--hot:#ff7a2f;--line:#34493f}
 *{box-sizing:border-box}
@@ -54,18 +54,19 @@ kbd{background:#0006;border:1px solid var(--line);border-bottom-width:3px;border
   <div id="panel"></div>
   <button class="go" id="go">Drop in ▶</button>
   <p class="help"><b>Right hand, ride:</b> <kbd>↑</kbd> pedal · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> lean (flip in the air) · <kbd>Space</kbd> hop<br>
-  <b>Left hand, tricks:</b> <kbd>Q</kbd> tailwhip · <kbd>W</kbd> superman · <kbd>E</kbd> barspin · <kbd>A</kbd> no-hander · <kbd>S</kbd> no-footer · <kbd>D</kbd> can-can · <kbd>Z</kbd> seat grab · <kbd>X</kbd> tabletop<br>
+  <b>Left hand, tricks:</b> <kbd>Q</kbd> tailwhip · <kbd>W</kbd> superman · <kbd>E</kbd> barspin · <kbd>A</kbd> no-hander · <kbd>S</kbd> no-footer · <kbd>D</kbd> can-can · <kbd>Z</kbd> seat grab · <kbd>X</kbd> tabletop · <kbd>C</kbd> pump<br>
+  <b>Wheelie:</b> hold <kbd>↑</kbd> + <kbd>←</kbd>, then tap <kbd>↑</kbd> to balance. <kbd>↓</kbd> brings you down. Tricks during a wheelie stack into combos.<br>
   <kbd>Enter</kbd> restart · <kbd>Esc</kbd> garage. Release tricks before you land, and match your wheels to the slope.</p>
 </div>
 
 <div id="game">
   <canvas id="view"></canvas>
   <div id="top"><button id="gfx"></button><button id="full">⛶ Full screen</button><button id="restart">↻ Restart</button><button id="back">Garage</button></div>
-  <div id="keys">↑ pedal · ↓ brake · ← → lean · Space hop  |  Q whip · W superman · E barspin · A no hands · S no feet · D can-can · Z seat grab · X table</div>
+  <div id="keys">↑ pedal · ↓ brake · ← → lean · Space hop  |  Q whip · W superman · E barspin · A no hands · S no feet · D can-can · Z seat grab · X table · C pump · ↑+← wheelie</div>
   <div class="pad" id="tricks">
     <button data-k="whip">Tail<br>whip</button><button data-k="superman">Super<br>man</button><button data-k="bar">Bar<br>spin</button>
     <button data-k="nohand">No<br>hands</button><button data-k="nofoot">No<br>feet</button><button data-k="cancan">Can<br>can</button>
-    <button data-k="seat">Seat<br>grab</button><button data-k="table">Table<br>top</button><button data-k="hop">HOP</button>
+    <button data-k="pump">Pump</button><button data-k="seat">Seat<br>grab</button><button data-k="table">Table<br>top</button><button data-k="hop">HOP</button>
   </div>
   <div class="pad" id="ride">
     <button data-k="lb">⟲ Lean</button><button data-k="lf">Lean ⟳</button>
@@ -86,7 +87,23 @@ const BIKES={
  stereo:{name:'Cube Stereo ONE55',cat:'Enduro',fork:170,rear:160,weight:1.06,power:.98,spin:.97,col:'#2f62d8',half:43,tube:5.6},
  capra:{name:'YT Capra',cat:'Enduro',fork:170,rear:165,weight:1.07,power:.97,spin:.98,col:'#c9b48a',half:43,tube:5.6},
  slash:{name:'Trek Slash',cat:'Enduro',fork:170,rear:170,weight:1.1,power:.96,spin:.94,col:'#b3263a',half:44,tube:6},
- enduro:{name:'Specialized Enduro',cat:'Enduro',fork:180,rear:170,weight:1.11,power:.95,spin:.93,col:'#23272e',half:44,tube:6}};
+ enduro:{name:'Specialized Enduro',cat:'Enduro',fork:180,rear:170,weight:1.11,power:.95,spin:.93,col:'#23272e',half:44,tube:6},
+ sanquentin:{name:'Marin San Quentin',brand:'Marin',cat:'Hardtail',price:2500,fork:130,rear:0,weight:0.98,power:1,spin:1.12,col:'#d8572a',half:39,tube:5},
+ riftzone:{name:'Marin Rift Zone',brand:'Marin',cat:'Trail',price:4000,fork:130,rear:125,weight:1,power:1.01,spin:1.05,col:'#2f8f83',half:41,tube:4.8},
+ grandcanyon:{name:'Canyon Grand Canyon',brand:'Canyon',cat:'XC hardtail',price:8000,fork:100,rear:0,weight:0.9,power:1.13,spin:1.12,col:'#8d99a6',half:40,tube:4.2},
+ stitched:{name:'Canyon Stitched',brand:'Canyon',cat:'Dirt jump',price:10000,fork:100,rear:0,weight:0.9,power:0.98,spin:1.35,col:'#e5d34a',half:35,tube:5,wheel:21},
+ lux:{name:'Canyon Lux',brand:'Canyon',cat:'XC race',price:12000,fork:120,rear:110,weight:0.86,power:1.19,spin:1.14,col:'#3fb6e0',half:40,tube:4.2},
+ torque:{name:'Canyon Torque',brand:'Canyon',cat:'Freeride',price:15000,fork:180,rear:175,weight:1.08,power:1.04,spin:1.1,col:'#c0392b',half:42,tube:6},
+ sender:{name:'Canyon Sender',brand:'Canyon',cat:'Downhill',price:18000,fork:200,rear:200,weight:1.14,power:1.08,spin:0.98,col:'#1d8a5b',half:45,tube:6.4},
+ tallboy:{name:'Santa Cruz Tallboy',brand:'Santa Cruz',cat:'Trail',price:24000,fork:130,rear:120,weight:0.93,power:1.2,spin:1.12,col:'#4f7fbf',half:41,tube:4.8},
+ c5010:{name:'Santa Cruz 5010',brand:'Santa Cruz',cat:'Playful trail',price:27000,fork:140,rear:130,weight:0.93,power:1.17,spin:1.3,col:'#9ad0b5',half:40,tube:5},
+ hightower:{name:'Santa Cruz Hightower',brand:'Santa Cruz',cat:'All-mountain',price:30000,fork:160,rear:150,weight:0.99,power:1.18,spin:1.14,col:'#6b3f8f',half:43,tube:5.4},
+ nomad:{name:'Santa Cruz Nomad',brand:'Santa Cruz',cat:'Enduro',price:35000,fork:170,rear:170,weight:1.03,power:1.14,spin:1.18,col:'#b08d57',half:43,tube:6},
+ v10:{name:'Santa Cruz V10',brand:'Santa Cruz',cat:'Downhill',price:40000,fork:200,rear:200,weight:1.12,power:1.18,spin:1.06,col:'#e23b3b',half:45,tube:6.4},
+ lightbee:{name:'Surron Light Bee X',brand:'Surron',cat:'E-moto',price:60000,fork:200,rear:90,weight:1.3,power:1.4,spin:0.98,col:'#23262d',half:42,tube:6,wheel:22,moto:1},
+ ultrabee:{name:'Surron Ultra Bee',brand:'Surron',cat:'E-moto',price:80000,fork:200,rear:110,weight:1.4,power:1.55,spin:0.95,col:'#f2f2ee',half:46,tube:7,wheel:23,moto:1}};
+for(const k in BIKES){const b=BIKES[k];b.brand=b.brand||b.name.split(' ')[0];b.price=b.price||0}
+const money=n=>'$'+n.toLocaleString('en-US');
 const TIRES={slick:{name:'Fast roll',roll:.05,grip:.85},trail:{name:'Trail',roll:.1,grip:1},mud:{name:'Knobby',roll:.17,grip:1.25}};
 const TOPS={'tee-grey':{name:'Baggy tee, grey',col:'#9b9ea5',dark:'#73767d'},'tee-black':{name:'Baggy tee, black',col:'#2a2b31',dark:'#15161a'},
  'hood-grey':{name:'Baggy hoodie, grey',col:'#9b9ea5',dark:'#6d7077'},'hood-black':{name:'Baggy hoodie, black',col:'#2a2b31',dark:'#141519'}};
@@ -96,21 +113,25 @@ const COLORS=['#ff5a36','#ffc233','#4cc36b','#22b8cf','#3b6ff5','#8b5cf6','#ec48
 const TRAILS=[
  {name:'Forest Flow',seed:3,len:14000,drop:.07,jump:1,sky:['#4f9fd8','#bfe6e4','#ffe9c4'],hills:['#94b7c4','#5f9284','#376a54'],pine:'#24503c',grass:'#62ad45',dirt:['#a06a3f','#4a2d1c']},
  {name:'Jump Park',seed:11,len:14000,drop:.05,jump:1.45,sky:['#35408a','#d9718a','#ffc574'],hills:['#9a6f98','#6d4a74','#46345a'],pine:'#2e2545',grass:'#86a33d',dirt:['#b5673a','#55281c']},
- {name:'Mountain Descent',seed:27,len:19000,drop:.2,jump:1.2,sky:['#2d6cb5','#8fc3ea','#e6f3fa'],hills:['#8ea8c6','#5d7a98','#3d5a68'],pine:'#23444a',grass:'#6f9a5a',dirt:['#8a6a55','#3b2b25'],snow:1}];
+ {name:'Mountain Descent',seed:27,len:19000,drop:.2,jump:1.2,sky:['#2d6cb5','#8fc3ea','#e6f3fa'],hills:['#8ea8c6','#5d7a98','#3d5a68'],pine:'#23444a',grass:'#6f9a5a',dirt:['#8a6a55','#3b2b25'],snow:1},
+ {name:'Pump Track',kind:'pump',info:'Hold C on the way down each roller',seed:5,len:11000,drop:0,jump:1,sky:['#2f8fd6','#a9dcf0','#fff0cf'],hills:['#9bc0cf','#6a9c80','#41755a'],pine:'#2a5a40',grass:'#55b04a',dirt:['#c4763f','#5c301c']},
+ {name:'Wheelie Road',kind:'road',info:'Long flat road, hold ↑ + ←',seed:9,len:18000,drop:0,jump:1,sky:['#2b2f6b','#c85a7c','#ffb36b'],hills:['#7d5f8f','#523f70','#2f2a50'],pine:'#1f1c38',grass:'#d9d9cf',dirt:['#55585f','#25262b']}];
 
 const DEF={bike:'stumpy',frame:'stock',forkCol:'#17181c',rim:'#17181c',seatCol:'#17181c',gripCol:'#17181c',spring:'#ffc233',shock:'air',tire:'trail',wall:'black',size:'29',
- fork:150,rear:145,stiff:50,damp:50,gear:50,top:'hood-black',bottom:'jeans-blue',helmet:'full',helmetCol:'#f4f4f0',skin:'#c98d62',extra:'goggles',trail:0,lite:false,best:{}};
+ fork:150,rear:145,stiff:50,damp:50,gear:50,top:'hood-black',bottom:'jeans-blue',helmet:'full',helmetCol:'#f4f4f0',skin:'#c98d62',extra:'goggles',trail:0,lite:false,cash:0,owned:[],best:{}};
 let S={...DEF,best:{}};
 try{
  const old=JSON.parse(localStorage.getItem('sendit2')||'null');
  if(old)Object.assign(S,old);else{const v1=JSON.parse(localStorage.getItem('sendit')||'null');if(v1&&v1.best)S.best=v1.best}
 }catch(e){}
-if(!BIKES[S.bike]){S.bike=DEF.bike}
+if(!Array.isArray(S.owned))S.owned=[];S.cash=+S.cash||0;
+const has=k=>!BIKES[k].price||S.owned.includes(k);
+if(!BIKES[S.bike]||!has(S.bike)){S.bike=DEF.bike}
 const save=()=>{try{localStorage.setItem('sendit2',JSON.stringify(S))}catch(e){}};
 
 function geo(){
  const B=BIKES[S.bike];
- const Rf=S.size==='27.5'?22.5:25, Rr=S.size==='29'?25:22.5;
+ const Rf=B.wheel||(S.size==='27.5'?22.5:25), Rr=B.wheel||(S.size==='29'?25:22.5);
  return{B,Rf,Rr,tf:S.fork*.17,tr:B.rear?S.rear*.17:3,half:B.half,rest:14};
 }
 
@@ -131,7 +152,7 @@ function joint(a,b,l1,l2,dir){
  return[a[0]+dx*x-dy*h*dir,a[1]+dy*x+dx*h*dir];
 }
 function wheel(c,x,y,R,rot,speed){
- const g=S.tire==='mud'?6:S.tire==='slick'?3.4:4.8;
+ const g=BIKES[S.bike].moto?7.5:S.tire==='mud'?6:S.tire==='slick'?3.4:4.8;
  c.lineWidth=g;c.strokeStyle='#15161b';c.beginPath();c.arc(x,y,R-g/2,0,7);c.stroke();
  if(S.tire!=='slick'){const n=S.tire==='mud'?20:30,l=S.tire==='mud'?2.2:1.2;for(let i=0;i<n;i++){const a=rot+i*6.283/n;line(c,[[x+Math.cos(a)*(R-1),y+Math.sin(a)*(R-1)],[x+Math.cos(a)*(R+l-1),y+Math.sin(a)*(R+l-1)]],'#15161b',2)}}
  if(S.wall==='tan'){c.lineWidth=2;c.strokeStyle='#cf9f66';c.beginPath();c.arc(x,y,R-g+.3,0,7);c.stroke()}
@@ -154,6 +175,23 @@ function spring(c,a,b){
  disc(c,a[0],a[1],2,'#d5dae0');disc(c,b[0],b[1],2,'#d5dae0');
 }
 
+function motoBody(c,p,{rw,head,headLow,frame,B}){
+ const big=B.wheel>22;
+ tube(c,[rw,[-8,5]],'#3a3e47',5);
+ spring(c,[-12,3],[-6,-12]);
+ line(c,[[-6,6],[rw[0],rw[1]+1]],'#6d737b',1.4);
+ const body=[[-13,-15],head,headLow,[9,9],[-7,13],[-14,4]];
+ line(c,[...body,body[0]],'#0b0c10',3);poly(c,body,'#2c3038');
+ poly(c,[[-9,-11],[head[0]-4,head[1]+5],[7,5],[-8,6]],frame);
+ line(c,[[-7,-9],[head[0]-6,head[1]+6]],'#ffffff55',1.4);
+ disc(c,-6,9,5.5,'#14161b');disc(c,-6,9,2.4,'#8b929a');
+ c.fillStyle=frame==='#23262d'?'#ffc233':'#14161b';c.textAlign='center';c.font='italic 900 5px system-ui';c.fillText(big?'ULTRA BEE':'LIGHT BEE',1,-1,21);
+ limb(c,[-33,-22],[-3,-23],5,8,'#0b0c10');limb(c,[-31,-23],[-4,-24],3,5,S.seatCol);
+ line(c,[[-13,-15],[-28,-20]],'#2c3038',4);
+ line(c,[[-30,-20],[-44,-17],[-52,-10]],frame,4);disc(c,-45,-17,2.2,'#ff3b30');
+ line(c,[[head[0]+4,head[1]+2],[head[0]+12,head[1]+4]],frame,4);
+ poly(c,[[head[0]+2,head[1]-6],[head[0]+9,head[1]-3],[head[0]+7,head[1]+6],[head[0]+1,head[1]+5]],frame);disc(c,head[0]+7,head[1],2,'#fff4b0');
+}
 /* origin = bike centre, y down. p = pose */
 function drawRig(c,p){
  const g=geo(),{Rf,Rr,half,B}=g;
@@ -170,6 +208,7 @@ function drawRig(c,p){
  c.save();c.translate(head[0],0);c.scale(wk,1);c.translate(-head[0],0);
  wheel(c,rw[0],rw[1],Rr,p.rot,sp);
  const t=B.tube;
+ if(B.moto){motoBody(c,p,{rw,head,headLow,frame,B})}else{
  if(B.rear){
   const pivot=[-9,3], rock=[-13,-6+p.cr*.15];
   tube(c,[rw,pivot],frame,t*.65);tube(c,[rw,rock],frame,t*.55);
@@ -180,12 +219,13 @@ function drawRig(c,p){
  tube(c,[mix(seat,bb,.12),head],frame,t*.85); /* top tube */
  tube(c,[bb,seat],frame,t);
  tube(c,[head,headLow],frame,t*1.15);
- c.save();c.translate(...mix(bb,headLow,.5));c.rotate(Math.atan2(headLow[1]-bb[1],headLow[0]-bb[0]));c.fillStyle='#fffc';c.font='italic 800 4px system-ui';c.textAlign='center';c.fillText(B.name.split(' ')[1].toUpperCase(),0,1.4,23);c.restore();
+ c.save();c.translate(...mix(bb,headLow,.5));c.rotate(Math.atan2(headLow[1]-bb[1],headLow[0]-bb[0]));c.fillStyle='#fffc';c.font='italic 800 4px system-ui';c.textAlign='center';c.fillText(B.name.replace(B.brand,'').trim().split(' ')[0].toUpperCase(),0,1.4,23);c.restore();
  line(c,[seat,[-19,-23]],'#1a1b20',3.4);line(c,[mix(seat,[-19,-23],.6),[-19,-23]],'#c9ced5',2);
  line(c,[[-27,-25],[-20,-23.5],[-12,-24]],S.seatCol,4.6);
  /* drivetrain */
  line(c,[[bb[0],bb[1]-6.5],[rw[0],rw[1]-3.5],[rw[0],rw[1]+5],[bb[0],bb[1]+6.5]],'#6d737b',1.3);
  disc(c,rw[0],rw[1],3.8,'#8b929a');
+ }
  c.restore();
 
  /* fork */
@@ -197,12 +237,15 @@ function drawRig(c,p){
  line(c,[stem,[stem[0]+3*bk,stem[1]-3],[stem[0]+9*bk,stem[1]-2]],'#2b2e35',3.2);
  line(c,[[stem[0]+4*bk,stem[1]-2.5],[stem[0]+9*bk,stem[1]-2]],S.gripCol,4.6);
  line(c,[[stem[0]+5*bk,stem[1]],[stem[0]+10*bk,stem[1]+3]],'#aab1b8',1.3);
+ let pa,pb;
+ if(B.moto){pa=[-2,13];pb=[-7,13];line(c,[[-9,14],[2,14]],'#aab1b8',2.6)}else{
  /* cranks */
- const pa=[bb[0]+Math.cos(p.crank)*9,bb[1]+Math.sin(p.crank)*9], pb=[2*bb[0]-pa[0],2*bb[1]-pa[1]];
+ pa=[bb[0]+Math.cos(p.crank)*9,bb[1]+Math.sin(p.crank)*9],pb=[2*bb[0]-pa[0],2*bb[1]-pa[1]];
  const pedal=q=>line(c,[[q[0]-4,q[1]],[q[0]+4,q[1]]],'#2b2e35',3);
  line(c,[bb,pb],'#6d737b',3);pedal(pb);
  c.lineWidth=2;c.strokeStyle='#2b2e35';c.beginPath();c.arc(bb[0],bb[1],7,0,7);c.stroke();disc(c,bb[0],bb[1],4,'#555b63');
  line(c,[bb,pa],'#b9c0c7',3);pedal(pa);
+ }
  if(!p.noRider)drawRider(c,p,{pa,pb,grip});
  c.restore();
 }
@@ -328,8 +371,8 @@ function backdrop(c,w,h,t,sx,sy,time){
 }
 
 /* ---------- garage ---------- */
-const TABS={Bikes:'bike',Clothes:'clothes','Bike look':'look',Suspension:'tune',Trail:'trail'};
-let tab='bike';
+const TABS={Bikes:'bike',Market:'market',Clothes:'clothes','Bike look':'look',Suspension:'tune',Trail:'trail'};
+let tab='bike',viewing=null;
 const opts=(key,list,cls='row')=>`<div class="${cls}">${list.map(([v,n])=>`<button data-set="${key}" data-v="${v}" class="${String(S[key])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
 const sw=(key,list=COLORS,extra='')=>`<div class="row">${extra}${list.map(v=>`<button aria-label="${key} ${v}" data-set="${key}" data-v="${v}" class="sw ${S[key]===v?'on':''}" style="background:${v}"></button>`).join('')}</div>`;
 const sl=(key,label,min,max,lo,hi,unit='')=>`<h3>${label}: <span id="v_${key}">${S[key]}${unit}</span></h3><input type="range" min="${min}" max="${max}" value="${S[key]}" data-sl="${key}" data-u="${unit}" aria-label="${label}"><div class="help" style="display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></div>`;
@@ -337,14 +380,23 @@ const wear=(key,set,pre)=>opts(key,Object.entries(set).filter(([k])=>k.startsWit
 function panel(){
  $('tabs').innerHTML=Object.entries(TABS).map(([n,v])=>`<button data-tab="${v}" class="${tab===v?'on':''}">${n}</button>`).join('');
  const H=t=>`<h3>${t}</h3>`;let h='';
- if(tab==='bike')h=H('Ten popular mountain bikes')+opts('bike',Object.entries(BIKES).map(([k,b])=>[k,`<span class="chip" style="background:${b.col}"></span><b>${b.name}</b><br><span class="help">${b.cat} · ${b.fork}/${b.rear||'no rear'}${b.rear?' mm':''}</span>`]),'grid')+'<p class="help">In-game handling is made up for fun, not measured from the real bikes.</p>';
+ if(tab==='market'){h=`<h3>Your cash: ${money(S.cash)}</h3><p class="help">Land tricks, flips and wheelies to earn cash. Click a bike to see it, then buy it.</p>`;
+  if(viewing&&!has(viewing)){const b=BIKES[viewing],short=b.price-S.cash;h+=`<button class="go" data-buy="${viewing}" ${short>0?'disabled style="filter:grayscale(1);opacity:.6"':''}>${short>0?`${b.name}: need ${money(short)} more`:`Buy ${b.name} for ${money(b.price)}`}</button>`}
+  for(const br of['Marin','Canyon','Santa Cruz','Surron'])h+=H(br)+'<div class="grid">'+Object.entries(BIKES).filter(([k,b])=>b.price&&b.brand===br).map(([k,b])=>`<button data-view="${k}" class="${(viewing||S.bike)===k?'on':''}"><span class="chip" style="background:${b.col}"></span><b>${b.name}</b><br><span class="help">${b.cat}</span><br><b style="color:#7ee08a">${has(k)?'✓ Owned':money(b.price)}</b></button>`).join('')+'</div>';
+ }
+ if(tab==='bike')h=H('Your bikes')+opts('bike',Object.entries(BIKES).filter(([k])=>has(k)).map(([k,b])=>[k,`<span class="chip" style="background:${b.col}"></span><b>${b.name}</b><br><span class="help">${b.cat} · ${b.fork}/${b.rear||'no rear'}${b.rear?' mm':''}</span>`]),'grid')+'<p class="help">In-game handling is made up for fun, not measured from the real bikes.</p>';
  if(tab==='clothes')h=H('Baggy jeans')+wear('bottom',BOTTOMS,'jeans')+H('Baggy sweatpants')+wear('bottom',BOTTOMS,'sweat')+H('Baggy t-shirt')+wear('top',TOPS,'tee')+H('Baggy hoodie')+wear('top',TOPS,'hood')+H('Helmet style')+opts('helmet',[['full','Full face'],['half','Half shell']])+H('Helmet color')+sw('helmetCol')+H('Extra')+opts('extra',[['goggles','Goggles'],['backpack','Backpack'],['nothing','Nothing']])+H('Skin')+sw('skin',['#f5d0b0','#e3ac82','#c98d62','#9a6240','#6b4128','#472a1a']);
  if(tab==='look')h=H('Frame')+sw('frame',COLORS,`<button data-set="frame" data-v="stock" class="${S.frame==='stock'?'on':''}">Stock</button>`)+H('Fork')+sw('forkCol')+H('Rims')+sw('rim')+H('Saddle')+sw('seatCol')+H('Grips')+sw('gripCol')+H('Shock accent')+sw('spring')+H('Tire sidewall')+opts('wall',[['black','Black'],['tan','Tan wall']]);
  if(tab==='tune'){const B=BIKES[S.bike];h=sl('fork','Fork travel',80,200,'short','plush',' mm')+(B.rear?sl('rear','Rear travel',80,200,'short','plush',' mm')+H('Rear shock')+opts('shock',[['air','Air (poppy)'],['coil','Coil (plush)']]):'<p class="help">This bike is a hardtail, so there is no rear shock.</p>')+sl('stiff','Spring stiffness',0,100,'soft','firm')+sl('damp','Rebound damping',0,100,'bouncy','controlled')+sl('gear','Gearing',0,100,'quick acceleration','top speed')+H('Tires')+opts('tire',Object.entries(TIRES).map(([k,t])=>[k,t.name]))+H('Wheels')+opts('size',[['27.5','27.5"'],['mullet','Mullet (29 front)'],['29','29"']])+'<p></p><button data-stock="1">Reset suspension to stock</button>'}
- if(tab==='trail')h=opts('trail',TRAILS.map((t,i)=>[i,`<b>${t.name}</b><br><span class="help">Best: ${S.best[i]||0}</span>`]),'grid');
+ if(tab==='trail')h=opts('trail',TRAILS.map((t,i)=>[i,`<b>${t.name}</b><br><span class="help">${t.info?t.info+'<br>':''}Best: ${S.best[i]||0}</span>`]),'grid');
  $('panel').innerHTML=h;preview();
 }
 function preview(){
+ if(!viewing||tab!=='market')return paint();
+ const keep={bike:S.bike,fork:S.fork,rear:S.rear},b=BIKES[viewing];
+ Object.assign(S,{bike:viewing,fork:b.fork,rear:b.rear||S.rear});paint();Object.assign(S,keep);
+}
+function paint(){
  const cv=$('preview'),d=Math.min(2,devicePixelRatio||1);
  if(cv.width!==720*d){cv.width=720*d;cv.height=340*d}
  const c=cv.getContext('2d'),g=geo(),t=TRAILS[S.trail];
@@ -361,7 +413,9 @@ function preview(){
 }
 const stock=()=>{const B=BIKES[S.bike];S.fork=B.fork;if(B.rear)S.rear=B.rear};
 $('garage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.tab){tab=b.dataset.tab;panel()}
+ if(b.dataset.tab){tab=b.dataset.tab;viewing=null;panel()}
+ else if(b.dataset.view){const k=b.dataset.view;if(has(k)){S.bike=k;viewing=null;stock();save()}else viewing=k;panel();scrollTo(0,0)}
+ else if(b.dataset.buy){const k=b.dataset.buy;if(!has(k)&&S.cash>=BIKES[k].price){S.cash-=BIKES[k].price;S.owned.push(k);S.bike=k;viewing=null;stock();save();panel()}}
  else if(b.dataset.stock){stock();S.stiff=S.damp=S.gear=50;S.shock='air';save();panel()}
  else if(b.dataset.set){const k=b.dataset.set;S[k]=k==='trail'?+b.dataset.v:b.dataset.v;if(k==='bike')stock();save();panel()}});
 $('panel').addEventListener('input',e=>{const k=e.target.dataset.sl;if(!k)return;S[k]=+e.target.value;$('v_'+k).textContent=S[k]+e.target.dataset.u;save();preview()});
@@ -373,6 +427,15 @@ function build(t){
  H=[0];let y=0;
  const add=(len,fn)=>{const n=Math.round(len/STEP),y0=y;for(let i=1;i<=n;i++)H.push(y0+fn(i/n));y=H[H.length-1]};
  const ease=u=>(1-Math.cos(u*Math.PI))/2;
+ if(t.kind==='road'){add(t.len,u=>0);t.finish=H.length*STEP;add(900,u=>0);return}
+ if(t.kind==='pump'){
+  add(600,u=>ease(u)*90);let i=0;
+  while(H.length*STEP<t.len){
+   if(++i%7===0){add(200,u=>-52*u*u);add(110,u=>16*ease(u));add(300,u=>36*ease(u))}
+   else{const h=24+rnd()*12,L=240+rnd()*60;add(L,u=>-h*(1-Math.cos(u*6.283))/2)}
+   add(60,u=>0);
+  }
+  t.finish=H.length*STEP;add(900,u=>0);return}
  add(600,u=>ease(u)*60);
  while(H.length*STEP<t.len){
   const r=rnd(),j=t.jump;
@@ -393,12 +456,75 @@ const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const HOLD=['superman','nohand','nofoot','cancan','seat','table'];
 function reset(){
  const t=TRAILS[S.trail];build(t);parts=[];
- P=pose({x:120,y:ground(120)-45,vx:60,vy:0,a:slope(120),w:0,crank:0,air:0,spin:0,done:{},score:0,msg:'Hold ↑ to drop in!',msgT:2.5,crash:0,time:0,finished:false,hopT:0,trail:t});
+ P=pose({x:120,y:ground(120)-45,vx:60,vy:0,a:slope(120),w:0,crank:0,air:0,spin:0,done:{},wheelie:false,wh:0,wx:0,wv:0,wtime:0,grace:0,rearOn:false,score:0,msg:'Hold ↑ to drop in!',msgT:2.5,crash:0,time:0,finished:false,hopT:0,trail:t});
 }
 function say(m,t=2){P.msg=m;P.msgT=t}
 function puff(x,y,n,spread,col){if(S.lite)n=Math.min(n,3);for(let i=0;i<n&&parts.length<260;i++)parts.push({x:x+(Math.random()-.5)*14,y,vx:(Math.random()-.7)*spread,vy:-Math.random()*spread*.6,life:.35+Math.random()*.5,max:.85,r:1.5+Math.random()*3,col})}
 function crash(why){if(P.crash)return;P.crash=1;puff(P.x,ground(P.x),30,220,P.trail.dirt[0]);say('💥 '+why+'  Press Enter or ↻',99)}
+function tricks(dt,ok){
+ const B=BIKES[S.bike],K=keys;
+ for(const k of HOLD){
+  const want=ok&&K[k]?1:0;
+  P[k]+=Math.sign(want-P[k])*Math.min(Math.abs(want-P[k]),dt*5);
+  if(P[k]>.92)P.done[k]=1;
+ }
+ for(const k of['whip','bar']){
+  if(k==='whip'&&P.wheelie)continue;
+  if(P[k]>0||(ok&&K[k])){P[k]+=dt*(k==='bar'?2.6:1.9)*B.spin;if(P[k]>=1){P[k]=0;P.done[k]=(P.done[k]||0)+1}}
+ }
+}
+const busy=()=>P.whip>.08&&P.whip<.9||P.bar>.1&&P.bar<.88||Math.max(...HOLD.map(k=>P[k]))>.4;
+function finishCheck(dt){
+ if(P.finished||P.crash)return;P.time+=dt;
+ if(P.x>P.trail.finish){
+  if(P.wheelie){P.wheelie=false;if(P.wtime>.6)P.done.wheelie=1;land();P.done={}}
+  P.finished=true;const bonus=P.trail.kind?0:Math.max(0,Math.round((90-P.time)*40));P.score+=bonus;
+  if(P.score>(S.best[S.trail]||0))S.best[S.trail]=P.score;save();
+  for(let i=0;i<90;i++)parts.push({x:P.x+(Math.random()-.5)*200,y:P.y-90-Math.random()*90,vx:(Math.random()-.5)*160,vy:-Math.random()*150,life:2,max:2,r:2.5,col:COLORS[i%8]});
+  say(`🏁 Finished! Score ${P.score} · Cash ${money(S.cash)}`,99)}
+}
+/* wheelie: the rear wheel stays planted and wh is the lift angle */
+const LOOP=1.42;
+function wheelStep(dt){
+ const g=geo(),B=g.B,T=TIRES[S.tire],K=keys;
+ const sl=slope(P.wx);
+ if(K.brake)P.wh-=2.4*dt;
+ else if(K.lf)P.wh-=1.8*dt;
+ else if(K.gas)P.wh+=(P.wh<.75?(K.lb?1.5:.8):(K.lb?.2:.14))*dt;
+ else P.wh-=(P.wh<.45?1.1:.4)*dt;
+ let v=P.wv;
+ if(K.gas&&!K.brake&&v<(470+S.gear*2.6)*B.power*.9)v+=(520-S.gear*2.2)*B.power*T.grip*.55*dt;
+ if(K.brake)v-=420*dt;
+ v+=(G*Math.sin(sl)-v*T.roll-v*Math.abs(v)*.00022)*dt;
+ v=Math.max(0,v);P.wv=v;P.wx+=v*Math.cos(sl)*dt;
+ const s=slope(P.wx),a=s-Math.max(0,P.wh),R=g.Rr-1;
+ const lx=-g.half,ly=g.rest-P.cr;
+ P.x=P.wx+Math.sin(s)*R-(lx*Math.cos(a)-ly*Math.sin(a));
+ P.y=ground(P.wx)-Math.cos(s)*R-(lx*Math.sin(a)+ly*Math.cos(a));
+ P.a=a;P.w=0;P.vx=v*Math.cos(s);P.vy=v*Math.sin(s);
+ if(P.wh>.25)P.wtime+=dt;
+ tricks(dt,P.wh>.3);
+ const lerp=(k,t,r)=>P[k]+=(t-P[k])*Math.min(1,dt*r);
+ lerp('cr',g.tr*.35,10);lerp('cf',0,10);lerp('lean',-.8,8);lerp('stand',B.moto?.25:.8,7);lerp('crouch',0,8);
+ P.rot+=v*dt/g.Rr;if(K.gas)P.crank+=dt*9;P.speed=v;P.t+=dt;P.hopT-=dt;
+ if(P.wh>=LOOP){P.wheelie=false;crash('Looped out!')}
+ else if((K.hop&&P.hopT<=0)||slope(P.wx+14)-slope(P.wx-6)>.22){
+  /* leaves the ground: the wheelie joins whatever you do in the air */
+  P.wheelie=false;if(P.wtime>.6)P.done.wheelie=1;P.grace=.3;P.air=.09;
+  if(K.hop){P.vx+=Math.sin(s)*330;P.vy-=Math.cos(s)*330;P.hopT=.45}
+  P.y-=2;
+ }else if(P.wh<=0){
+  P.wheelie=false;P.wh=0;
+  if(busy())crash('Front wheel down mid-trick.');
+  else{if(P.wtime>.6)P.done.wheelie=1;land()}
+  P.done={};P.whip=P.bar=0;
+ }
+ finishCheck(dt);
+}
 function step(dt){
+ if(P.wheelie&&!P.crash&&!P.finished){wheelStep(dt);return}
+ if(!P.crash&&!P.finished&&keys.gas&&keys.lb&&!keys.brake&&P.rearOn&&P.air<.05){
+  P.wheelie=true;P.wh=Math.max(0,Math.min(.6,norm(slope(P.x)-P.a)));P.wx=P.x-geo().half*Math.cos(P.a);P.wv=Math.max(0,P.vx);P.wtime=0;P.done={};return}
  const g=geo(),B=g.B,T=TIRES[S.tire];
  const dead=P.crash>0, K=dead||P.finished?{}:keys;
  const cos=Math.cos(P.a),sin=Math.sin(P.a),up=[sin,-cos];
@@ -432,6 +558,7 @@ function step(dt){
   const topV=(470+S.gear*2.6)*B.power, pull=(520-S.gear*2.2)*B.power*T.grip;
   let a=0;
   if(K.gas&&rearOn&&v<topV)a+=pull;
+  if(K.pump){const s=Math.sin(gs);if(s>.06&&v<900)a+=420*Math.min(1,s*4);else if(s<-.06)a-=90}
   if(K.brake)a-=Math.sign(v)*Math.min(Math.abs(v)*8,620*T.grip);
   a-=v*T.roll+v*Math.abs(v)*.00022;
   if(dead)a-=v*3;
@@ -458,23 +585,16 @@ function step(dt){
  if(K.hop&&contact&&P.hopT<=0){const n=slope(P.x),pop=coil?315:340;P.vx+=Math.sin(n)*pop;P.vy-=Math.cos(n)*pop;P.hopT=.45;puff(P.x-g.half,ground(P.x-g.half),8,90,P.trail.dirt[0])}
  P.hopT-=dt;
 
+ P.rearOn=rearOn;P.grace-=dt;
  const air=!contact;
- for(const k of HOLD){
-  const want=K[k]&&P.air>.08?1:0;
-  P[k]+=Math.sign(want-P[k])*Math.min(Math.abs(want-P[k]),dt*5);
-  if(P[k]>.92)P.done[k]=1;
- }
- for(const k of['whip','bar']){
-  if(P[k]>0||(K[k]&&P.air>.08)){P[k]+=dt*(k==='bar'?2.6:1.9)*B.spin;if(P[k]>=1){P[k]=0;P.done[k]=(P.done[k]||0)+1}}
- }
+ tricks(dt,P.air>.08);
  if(air){P.air+=dt;P.spin+=P.w*dt}
- else{
+ else if(P.grace<=0){
   if(P.air>.18&&!dead){
    const off=Math.abs(norm(P.a-slope(P.x)));
-   const busy=P.whip>.08&&P.whip<.9||P.bar>.1&&P.bar<.88||Math.max(...HOLD.map(k=>P[k]))>.4;
    puff(P.x,ground(P.x),Math.min(26,P.air*24),170,P.trail.dirt[0]);
    if(off>1.15)crash('Bad landing angle.');
-   else if(busy)crash('Landed mid-trick.');
+   else if(busy())crash('Landed mid-trick.');
    else land();
   }
   if(!P.crash){P.air=0;P.spin=0;P.done={};P.whip=P.bar=0}
@@ -487,22 +607,19 @@ function step(dt){
  P.rot+=v*dt/g.Rr; if(K.gas&&contact)P.crank+=dt*9;
  P.speed=Math.hypot(P.vx,P.vy);P.t+=dt;
  if(rearOn&&Math.abs(v)>160&&Math.random()<dt*(K.brake?70:Math.abs(v)/28))puff(P.x-g.half,ground(P.x-g.half)-2,1,K.brake?150:80,P.trail.dirt[0]);
- if(!P.finished&&!dead){P.time+=dt;
-  if(P.x>P.trail.finish){P.finished=true;const bonus=Math.max(0,Math.round((90-P.time)*40));P.score+=bonus;
-   if(P.score>(S.best[S.trail]||0)){S.best[S.trail]=P.score;save()}
-   for(let i=0;i<90;i++)parts.push({x:P.x+(Math.random()-.5)*200,y:P.y-90-Math.random()*90,vx:(Math.random()-.5)*160,vy:-Math.random()*150,life:2,max:2,r:2.5,col:COLORS[i%8]});
-   say(`🏁 Finished! Score ${P.score} (time bonus ${bonus})`,99)}}
+ finishCheck(dt);
 }
-const NAMES={superman:['Superman',600],nohand:['No Hander',350],nofoot:['No Footer',350],cancan:['Can-Can',400],seat:['Seat Grab',400],table:['Tabletop',500],whip:['Tailwhip',700],bar:['Barspin',450]};
+const NAMES={superman:['Superman',600],nohand:['No Hander',350],nofoot:['No Footer',350],cancan:['Can-Can',400],seat:['Seat Grab',400],table:['Tabletop',500],whip:['Tailwhip',700],bar:['Barspin',450],wheelie:['Wheelie',0]};
 function land(){
  const list=[];let pts=0;
  const flips=Math.floor((Math.abs(P.spin)+1.1)/6.283);
  if(flips){list.push((flips>1?flips+'x ':'')+(P.spin<0?'Backflip':'Frontflip'));pts+=flips*900}
- for(const k in P.done){const n=P.done[k];list.push((n>1?n+'x ':'')+NAMES[k][0]);pts+=NAMES[k][1]*n}
+ for(const k in P.done){const n=P.done[k];const w=k==='wheelie';list.push(w?`Wheelie ${P.wtime.toFixed(1)}s`:(n>1?n+'x ':'')+NAMES[k][0]);pts+=w?Math.round(P.wtime*300):NAMES[k][1]*n}
+ const paid=flips||Object.keys(P.done).length;P.wtime=P.done.wheelie?0:P.wtime;
  if(P.air>.7){pts+=Math.round(P.air*100);if(!list.length)list.push('Big air')}
  if(!pts)return;
- const mult=Math.max(1,list.length);pts*=mult;P.score+=pts;
- say(`${list.join(' + ')}  +${pts}${mult>1?'  (x'+mult+' combo)':''}`);
+ const mult=Math.max(1,list.length);pts*=mult;P.score+=pts;if(paid){S.cash+=pts;save()}
+ say(`${list.join(' + ')}  +${paid?'$':''}${pts}${mult>1?'  (x'+mult+' combo)':''}`);
 }
 
 /* ---------- render ---------- */
@@ -512,6 +629,7 @@ function resize(){const d=S.lite?1:Math.min(2,devicePixelRatio||1);W=innerWidth;
 addEventListener('resize',resize);
 let cam={x:0,y:0};
 function scenery(x0,x1,t){if(S.lite)return;
+ if(t.kind==='road'){for(let i=Math.floor(x0/420)-1;i*420<x1+80;i++){const x=i*420,y=ground(x);line(ctx,[[x,y],[x,y-150],[x+26,y-156]],'#22232b',4);disc(ctx,x+28,y-153,6,'#ffe9a0');disc(ctx,x+28,y-153,16,'#ffe9a022')}return}
  for(let i=Math.floor(x0/170)-1;i*170<x1+80;i++){
   const x=i*170+rand(i)*120,y=ground(x)+6,r=rand(i+50);
   if(r<.5){const h=90+rand(i+7)*80;line(ctx,[[x,y],[x,y-h*.2]],'#4d3322',7);pine(ctx,x,y-h*.1,h,t.pine)}
@@ -529,8 +647,9 @@ function terrain(x0,x1,bot,t){
  line(ctx,pts.map(p=>[p[0],p[1]+46]),'#0002',14);line(ctx,pts.map(p=>[p[0],p[1]+108]),'#0002',24);
  for(let i=Math.floor(x0/26);i*26<x1;i++)for(let k=0;k<3;k++){const x=i*26+rand(i*3+k)*26,y=ground(x)+20+rand(i*5+k*11)*150;ctx.fillStyle=rand(i+k*7)<.5?'#0003':'#fff2';ctx.beginPath();ctx.ellipse(x,y,1.5+rand(i+k)*4,1.2+rand(i-k)*2.5,0,0,7);ctx.fill()}
  ctx.restore();}
- line(ctx,pts.map(p=>[p[0],p[1]+5]),'#d5a26c',10);
+ line(ctx,pts.map(p=>[p[0],p[1]+5]),t.kind==='road'?'#8b8f96':'#d5a26c',10);
  line(ctx,pts.map(p=>[p[0],p[1]+1.5]),t.grass,4);
+ if(t.kind==='road'){for(let i=Math.floor(x0/80);i*80<x1;i++)line(ctx,[[i*80,ground(i*80)+22],[i*80+36,ground(i*80+36)+22]],'#ffd34d',4);return}
  if(S.lite)return;
  for(let i=Math.floor(x0/17);i*17<x1;i++){if(rand(i+90)<.55)continue;const x=i*17+rand(i)*12,y=ground(x)+2,h=4+rand(i+4)*7;line(ctx,[[x-3,y-h*.6],[x,y],[x+1,y-h],[x,y],[x+4,y-h*.55]],t.grass,1.4)}
 }
@@ -558,9 +677,10 @@ function render(dt){
  ctx.globalAlpha=1;parts=parts.filter(p=>p.life>0);
  ctx.restore();
  ctx.fillStyle='#0009';ctx.beginPath();ctx.roundRect(8,8,184,72,12);ctx.fill();
- ctx.fillStyle='#ffc233';ctx.textAlign='left';ctx.font='800 22px system-ui';ctx.fillText('★ '+P.score,20,33);
+ ctx.fillStyle='#ffc233';ctx.textAlign='left';ctx.font='800 22px system-ui';ctx.fillText('★ '+P.score,20,33);ctx.fillStyle='#7ee08a';ctx.textAlign='right';ctx.font='800 15px system-ui';ctx.fillText(money(S.cash),180,32);ctx.textAlign='left';
  ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.fillText(`${P.time.toFixed(1)}s    ${Math.round(Math.hypot(P.vx,P.vy)/60*3.6)} km/h`,20,54);
  ctx.fillStyle='#fff3';ctx.fillRect(20,65,160,5);ctx.fillStyle='#ff7a2f';ctx.fillRect(20,65,160*Math.min(1,P.x/t.finish),5);
+ if(P.wheelie){const bw=Math.min(240,W*.5),bx=(W-bw)/2,by=158;ctx.fillStyle='#000a';ctx.beginPath();ctx.roundRect(bx-10,by-22,bw+20,38,10);ctx.fill();ctx.fillStyle='#fff3';ctx.fillRect(bx,by,bw,8);ctx.fillStyle='#4cc36b';ctx.fillRect(bx+bw*.3,by,bw*.4,8);ctx.fillStyle='#ff4d3d';ctx.fillRect(bx+bw*.82,by,bw*.18,8);ctx.fillStyle='#fff';ctx.fillRect(bx+bw*Math.min(1,P.wh/LOOP)-2,by-4,4,16);ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.fillText(`WHEELIE ${P.wtime.toFixed(1)}s`,W/2,by-8)}
  if(P.msgT>0){P.msgT-=dt;ctx.textAlign='center';let fs=Math.max(13,Math.min(26,W/28));ctx.font=`italic 900 ${fs}px system-ui`;const mw=ctx.measureText(P.msg).width;if(mw>W-24){fs*=(W-24)/mw;ctx.font=`italic 900 ${fs}px system-ui`}ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#000c';ctx.strokeText(P.msg,W/2,112);ctx.fillStyle='#fff';ctx.fillText(P.msg,W/2,112)}
 }
 let autoDone=false,frames=0,spent=0;
@@ -572,7 +692,7 @@ function loop(now){
  while(acc>=1/480){step(1/480);acc-=1/480}
  render(dt);requestAnimationFrame(loop);
 }
-function start(){$('garage').style.display='none';$('game').style.display='block';resize();reset();cam={x:P.x,y:P.y};if(!running){running=true;last=performance.now();acc=0;requestAnimationFrame(loop)}document.activeElement?.blur()}
+function start(){viewing=null;$('garage').style.display='none';$('game').style.display='block';resize();reset();cam={x:P.x,y:P.y};if(!running){running=true;last=performance.now();acc=0;requestAnimationFrame(loop)}document.activeElement?.blur()}
 function garage(){running=false;$('game').style.display='none';$('garage').style.display='block';for(const k in keys)keys[k]=false;panel()}
 $('go').onclick=start;
 $('gfx').textContent=S.lite?'Graphics: Fast':'Graphics: High';
@@ -580,7 +700,7 @@ $('gfx').onclick=()=>{autoDone=true;setLite(!S.lite);document.activeElement?.blu
 $('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{});document.activeElement?.blur()};$('back').onclick=garage;$('restart').onclick=()=>{reset();document.activeElement?.blur()};
 if(matchMedia('(pointer:coarse)').matches)$('game').classList.add('touch');
 
-const MAP={ArrowUp:'gas',ArrowDown:'brake',ArrowLeft:'lb',ArrowRight:'lf',Space:'hop',KeyQ:'whip',KeyW:'superman',KeyE:'bar',KeyA:'nohand',KeyS:'nofoot',KeyD:'cancan',KeyZ:'seat',KeyX:'table'};
+const MAP={ArrowUp:'gas',ArrowDown:'brake',ArrowLeft:'lb',ArrowRight:'lf',Space:'hop',KeyQ:'whip',KeyW:'superman',KeyE:'bar',KeyA:'nohand',KeyS:'nofoot',KeyD:'cancan',KeyZ:'seat',KeyX:'table',KeyC:'pump'};
 addEventListener('keydown',e=>{if(!running&&e.code==='Enter'&&!e.target.closest('button,input')){start();return}if(!running||e.ctrlKey||e.metaKey||e.altKey)return;if(MAP[e.code]){keys[MAP[e.code]]=true;e.preventDefault()}if(e.code==='Enter'){e.preventDefault();reset()}if(e.code==='Escape')garage()});
 addEventListener('keyup',e=>{if(MAP[e.code])keys[MAP[e.code]]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
