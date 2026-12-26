@@ -55,7 +55,7 @@ kbd{background:#0006;border:1px solid var(--line);border-bottom-width:3px;border
   <button class="go" id="go">Drop in ▶</button>
   <p class="help"><b>Right hand, ride:</b> <kbd>↑</kbd> pedal · <kbd>↓</kbd> brake · <kbd>←</kbd><kbd>→</kbd> lean (flip in the air) · <kbd>Space</kbd> hop<br>
   <b>Left hand, tricks:</b> <kbd>Q</kbd> tailwhip · <kbd>W</kbd> superman · <kbd>E</kbd> barspin · <kbd>A</kbd> no-hander · <kbd>S</kbd> no-footer · <kbd>D</kbd> can-can · <kbd>Z</kbd> seat grab · <kbd>X</kbd> tabletop · <kbd>C</kbd> pump<br>
-  <b>Wheelie:</b> hold <kbd>↑</kbd> + <kbd>←</kbd>, then tap <kbd>↑</kbd> to balance. <kbd>↓</kbd> brings you down. Tricks during a wheelie stack into combos, and wheelie combos pay half cash.<br>
+  <b>Wheelie:</b> hold <kbd>↑</kbd> + <kbd>←</kbd> to lift, then tap <kbd>↑</kbd> and <kbd>↓</kbd> to balance. <kbd>←</kbd> leans back (front up), <kbd>→</kbd> leans forward (front down). Tricks during a wheelie stack into combos, and wheelie combos pay half cash.<br>
   <b>Wheelie Road tricks:</b> <kbd>Q</kbd> seat stand · <kbd>W</kbd> knee knockers · <kbd>E</kbd> side saddle · <kbd>A</kbd> foot over bars · <kbd>S</kbd> switch<br>
   <kbd>Enter</kbd> restart · <kbd>Esc</kbd> garage. Release tricks before you land, and match your wheels to the slope.</p>
 </div>
@@ -121,9 +121,9 @@ const COLORS=['#ff5a36','#ffc233','#4cc36b','#22b8cf','#3b6ff5','#8b5cf6','#ec48
 const TRAILS=[
  {name:'Forest Flow',seed:3,len:14000,drop:.07,jump:1,sky:['#4f9fd8','#bfe6e4','#ffe9c4'],hills:['#94b7c4','#5f9284','#376a54'],pine:'#24503c',grass:'#62ad45',dirt:['#a06a3f','#4a2d1c']},
  {name:'Jump Park',seed:11,len:14000,drop:.05,jump:1.45,sky:['#35408a','#d9718a','#ffc574'],hills:['#9a6f98','#6d4a74','#46345a'],pine:'#2e2545',grass:'#86a33d',dirt:['#b5673a','#55281c']},
- {name:'Mountain Descent',seed:27,len:19000,drop:.2,jump:1.2,sky:['#2d6cb5','#8fc3ea','#e6f3fa'],hills:['#8ea8c6','#5d7a98','#3d5a68'],pine:'#23444a',grass:'#6f9a5a',dirt:['#8a6a55','#3b2b25'],snow:1},
- {name:'Pump Track',kind:'pump',info:'Hold C on the way down each roller',seed:5,len:11000,drop:0,jump:1,sky:['#2f8fd6','#a9dcf0','#fff0cf'],hills:['#9bc0cf','#6a9c80','#41755a'],pine:'#2a5a40',grass:'#55b04a',dirt:['#c4763f','#5c301c']},
- {name:'Wheelie Road',kind:'road',info:'Endless. Hold ↑ + ←, then QWEAS for tricks',seed:9,len:18000,drop:0,jump:1,sky:['#2b2f6b','#c85a7c','#ffb36b'],hills:['#7d5f8f','#523f70','#2f2a50'],pine:'#1f1c38',grass:'#d9d9cf',dirt:['#55585f','#25262b']}];
+ {name:'Mountain Descent',seed:27,len:19000,drop:.2,jump:1.2,sky:['#2d6cb5','#8fc3ea','#e6f3fa'],hills:['#8ea8c6','#5d7a98','#3d5a68'],pine:'#23444a',grass:'#6f9a5a',dirt:['#8a6a55','#3b2b25'],snow:1,wood:1},
+ {name:'Pump Track',kind:'pump',info:'Rollers and berms. Hold C down each roller',seed:5,len:11000,drop:0,jump:1,sky:['#2f8fd6','#a9dcf0','#fff0cf'],hills:['#9bc0cf','#6a9c80','#41755a'],pine:'#2a5a40',grass:'#55b04a',dirt:['#c4763f','#5c301c']},
+ {name:'Wheelie Road',kind:'road',info:'Endless. ↑ + ← to lift, then balance',seed:9,len:18000,drop:0,jump:1,sky:['#2b2f6b','#c85a7c','#ffb36b'],hills:['#7d5f8f','#523f70','#2f2a50'],pine:'#1f1c38',grass:'#d9d9cf',dirt:['#55585f','#25262b']}];
 
 const DEF={bike:'stumpy',frame:'stock',forkCol:'#17181c',rim:'#17181c',seatCol:'#17181c',gripCol:'#17181c',spring:'#ffc233',shock:'air',tire:'trail',wall:'black',size:'29',
  fork:150,rear:145,stiff:50,damp:50,gear:50,top:'hood-black',bottom:'jeans-blue',helmet:'full',helmetCol:'#f4f4f0',skin:'#c98d62',extra:'goggles',shoes:'#3a3d46',gloves:'#24262c',trail:0,lite:false,cash:0,owned:[],speed:{},best:{}};
@@ -487,18 +487,32 @@ function build(t){
  const add=(len,fn)=>{const n=Math.round(len/STEP),y0=y;for(let i=1;i<=n;i++)H.push(y0+fn(i/n));y=H[H.length-1]};
  const ease=u=>(1-Math.cos(u*Math.PI))/2;
  if(t.kind==='road'){add(900,u=>0);t.finish=Infinity;return}
+ t.features=[];
+ const mark=(type,fn)=>{const x0=(H.length-1)*STEP;fn();t.features.push({type,x0,x1:(H.length-1)*STEP})};
  if(t.kind==='pump'){
-  add(600,u=>ease(u)*90);let i=0;
+  /* start hill, then laps: a rhythm of even rollers, a banked turn, rollers, a tabletop */
+  mark('start',()=>{add(160,u=>0);add(360,u=>ease(u)*110)});add(120,u=>0);
+  const rollers=(n,len,h)=>mark('rollers',()=>{for(let i=0;i<n;i++)add(len,u=>-h*(1-Math.cos(u*6.283))/2)});
+  const berm=()=>mark('berm',()=>{add(170,u=>ease(u)*46);add(120,u=>0);add(170,u=>-ease(u)*46)});
+  let lap=0;
   while(H.length*STEP<t.len){
-   if(++i%7===0){add(200,u=>-52*u*u);add(110,u=>16*ease(u));add(300,u=>36*ease(u))}
-   else{const h=24+rnd()*12,L=240+rnd()*60;add(L,u=>-h*(1-Math.cos(u*6.283))/2)}
-   add(60,u=>0);
+   rollers(5,190,24);add(70,u=>0);berm();add(70,u=>0);rollers(4,230,32);add(70,u=>0);berm();add(90,u=>0);
+   if(lap++%2===0){mark('table',()=>{add(170,u=>-46*u*u);add(130,u=>0);add(230,u=>46*ease(u))});add(90,u=>0)}
+   else rollers(6,160,19);
   }
   t.finish=H.length*STEP;add(900,u=>0);return}
  add(600,u=>ease(u)*60);
+ let seg=0,w=0;
  while(H.length*STEP<t.len){
   const r=rnd(),j=t.jump;
-  if(r<.45){const h=(40+rnd()*35)*j,L=170+rnd()*60;
+  if(t.wood&&++seg%2===1){
+   const kind=w++%4;
+   if(kind===0){add(160,u=>u*160*t.drop);mark('bridge',()=>add(520,u=>u*520*.05));add(200,u=>u*200*t.drop)}
+   else if(kind===1){add(300,u=>u*300*t.drop*1.3);mark('kicker',()=>add(190,u=>-58*u*u));add(120,u=>40*ease(u));add(360,u=>30*ease(u)+u*360*(t.drop+.16))}
+   else if(kind===2){add(200,u=>u*200*t.drop);mark('deck',()=>add(230,u=>u*8));add(50,u=>78*u);add(300,u=>u*300*(t.drop+.12))}
+   else{add(240,u=>u*240*t.drop);for(let i=0;i<3;i++){mark('log',()=>add(100,u=>-9*(1-Math.cos(u*6.283))/2+u*100*t.drop));add(170,u=>u*170*t.drop)}}
+  }
+  else if(r<.45){const h=(40+rnd()*35)*j,L=170+rnd()*60;
    add(300,u=>u*300*t.drop*1.3);add(L,u=>-h*u*u);add(90+rnd()*90*j,u=>h*.55*ease(u));add(330,u=>h*.45*ease(u)+u*330*(t.drop+.16));add(240,u=>u*240*t.drop*.5);
   }else if(r<.65){const n=2+Math.floor(rnd()*3);for(let i=0;i<n;i++)add(190,u=>-20*(1-Math.cos(u*6.283))/2+u*190*t.drop);
   }else if(r<.8){add(220,u=>u*220*t.drop*.3);add(60,u=>70*j*u);add(280,u=>u*280*(t.drop+.1));
@@ -517,7 +531,7 @@ const HOLD=['superman','nohand','nofoot','cancan','seat','table'];
 const ROAD={seatstand:'whip',knees:'superman',saddle:'bar',footbars:'nohand',switchf:'nofoot'};
 function reset(){
  const t=TRAILS[S.trail];build(t);parts=[];
- P=pose({x:120,y:ground(120)-45,vx:60,vy:0,a:slope(120),w:0,crank:0,air:0,spin:0,done:{},wheelie:false,wh:0,wx:0,wv:0,wtime:0,grace:0,rearOn:false,score:0,msg:'Hold ↑ to drop in!',msgT:2.5,crash:0,time:0,finished:false,hopT:0,trail:t});
+ P=pose({x:120,y:ground(120)-45,vx:60,vy:0,a:slope(120),w:0,crank:0,air:0,spin:0,done:{},wheelie:false,ww:0,wh:0,wx:0,wv:0,wtime:0,grace:0,rearOn:false,score:0,msg:t.kind==='road'?'↑ + ← to lift, ↓ to save it':'Hold ↑ to drop in!',msgT:2.5,crash:0,time:0,finished:false,hopT:0,trail:t});
 }
 function say(m,t=2){P.msg=m;P.msgT=t}
 function puff(x,y,n,spread,col){if(S.lite)n=Math.min(n,3);for(let i=0;i<n&&parts.length<260;i++)parts.push({x:x+(Math.random()-.5)*14,y,vx:(Math.random()-.7)*spread,vy:-Math.random()*spread*.6,life:.35+Math.random()*.5,max:.85,r:1.5+Math.random()*3,col})}
@@ -549,14 +563,19 @@ function finishCheck(dt){
   say(`🏁 Finished! Score ${P.score} · Cash ${money(S.cash)}`,99)}
 }
 /* wheelie: the rear wheel stays planted and wh is the lift angle */
-const LOOP=1.42;
+const LOOP=1.3, BAL=.95;
 function wheelStep(dt){
  const g=geo(),B=g.B,T=TIRES[S.tire],K=keys;
  const sl=slope(P.wx);
- if(K.brake)P.wh-=2.4*dt;
- else if(K.lf)P.wh-=1.8*dt;
- else if(K.gas)P.wh+=(P.wh<.75?(K.lb?1.5:.8):(K.lb?.2:.14))*dt;
- else P.wh-=(P.wh<.45?1.1:.4)*dt;
+ /* one narrow balance point: short of it the front falls, past it the bike keeps going over.
+    Throttle tips it back, brake pulls it forward. */
+ let acc=Math.max(-3,(P.wh-BAL)*5.5);
+ if(K.brake)acc-=6.5;else if(K.gas)acc+=5.2;
+ if(K.lb&&!K.brake)acc+=2;
+ if(K.lf)acc-=2.5;
+ if(P.wh>.4)acc+=Math.sin(P.t*2.9)*.5+Math.sin(P.t*7.1)*.35;
+ P.ww=Math.max(-3,P.ww+(acc-P.ww*1.1)*dt);
+ P.wh+=P.ww*dt;
  let v=P.wv;
  if(B.moto){if(K.gas&&!K.brake&&v<vmax())v+=((520-S.gear*2.2)*B.power*T.grip*.55+v*T.roll+v*v*.00022)*dt}
  else if(K.gas&&!K.brake&&v<(470+S.gear*2.6)*B.power*.9)v+=(520-S.gear*2.2)*B.power*T.grip*.55*dt;
@@ -568,7 +587,7 @@ function wheelStep(dt){
  P.x=P.wx+Math.sin(s)*R-(lx*Math.cos(a)-ly*Math.sin(a));
  P.y=ground(P.wx)-Math.cos(s)*R-(lx*Math.sin(a)+ly*Math.cos(a));
  P.a=a;P.w=0;P.vx=v*Math.cos(s);P.vy=v*Math.sin(s);
- if(P.wh>.25)P.wtime+=dt;
+ if(P.wh>.25){P.wtime+=dt;P.wdist+=v*dt/60}
  tricks(dt,P.wh>.3);
  const lerp=(k,t,r)=>P[k]+=(t-P[k])*Math.min(1,dt*r);
  lerp('cr',g.tr*.35,10);lerp('cf',0,10);lerp('lean',-.8,8);lerp('stand',B.moto?.25:.8,7);lerp('crouch',0,8);
@@ -590,7 +609,7 @@ function wheelStep(dt){
 function step(dt){
  if(P.wheelie&&!P.crash&&!P.finished){wheelStep(dt);return}
  if(!P.crash&&!P.finished&&keys.gas&&keys.lb&&!keys.brake&&P.rearOn&&P.air<.05){
-  P.wheelie=true;P.fromWheelie=true;P.wh=Math.max(0,Math.min(.6,norm(slope(P.x)-P.a)));P.wx=P.x-geo().half*Math.cos(P.a);P.wv=Math.max(0,P.vx);P.wtime=0;P.done={};return}
+  P.wheelie=true;P.fromWheelie=true;P.ww=0;P.wdist=0;P.wh=Math.max(0,Math.min(.6,norm(slope(P.x)-P.a)));P.wx=P.x-geo().half*Math.cos(P.a);P.wv=Math.max(0,P.vx);P.wtime=0;P.done={};return}
  const g=geo(),B=g.B,T=TIRES[S.tire];
  const dead=P.crash>0, K=dead||P.finished?{}:keys;
  const cos=Math.cos(P.a),sin=Math.sin(P.a),up=[sin,-cos];
@@ -698,10 +717,59 @@ let W=800,Hh=450,Z=1;
 function resize(){const d=S.lite?1:Math.min(2,devicePixelRatio||1);W=innerWidth;Hh=innerHeight;view.width=W*d;view.height=Hh*d;ctx.setTransform(d,0,0,d,0,0);Z=Math.max(.6,Math.min(1.9,Math.min(W/660,Hh/400)))}
 addEventListener('resize',resize);
 let cam={x:0,y:0};
+/* wooden trail features and pump track furniture */
+function featurePts(f){const p=[];for(let x=f.x0;x<f.x1;x+=STEP)p.push([x,ground(x)]);p.push([f.x1,ground(f.x1)]);return p}
+function behind(x0,x1,t){
+ for(const f of t.features||[]){
+  if(f.x1<x0-60||f.x0>x1+60)continue;
+  if(f.type==='berm'){ /* the banked wall of the turn, seen from inside the track */
+   const n=24,top=[],bot=[];for(let i=0;i<=n;i++){const u=i/n,x=f.x0+(f.x1-f.x0)*u;bot.push([x,ground(x)+4]);top.push([x,ground(x)-Math.sin(u*Math.PI)**.6*120])}
+   poly(ctx,[...top,...bot.slice().reverse()],t.dirt[0]);
+   for(const q of[.33,.66])line(ctx,top.map((p,i)=>mix(p,bot[i],q)),'#0002',3);
+   line(ctx,top,'#3a3d44',9);for(let i=0;i<n;i+=2)line(ctx,[top[i],top[i+1]],'#f4f4f0',5);
+   const m=(f.x0+f.x1)/2,y=ground(m)-70;for(let k=-1;k<2;k++)line(ctx,[[m+k*30-8,y-13],[m+k*30+8,y],[m+k*30-8,y+13]],'#ffd34d',6);
+  }
+  if(f.type==='start'){const y=ground(f.x0);for(let x=f.x0+10;x<f.x0+170;x+=50)line(ctx,[[x,y],[x,y-120]],'#6b4a2e',7);
+   ctx.fillStyle='#ff6a1f';ctx.fillRect(f.x0,y-138,180,30);ctx.fillStyle='#fff';ctx.font='italic 900 17px system-ui';ctx.textAlign='center';ctx.fillText('PUMP TRACK',f.x0+90,y-117)}
+ }
+}
+function features(x0,x1,t){
+ for(const f of t.features||[]){
+  if(f.x1<x0-60||f.x0>x1+60)continue;
+  const p=featurePts(f),a=p[0],b=p[p.length-1],len=f.x1-f.x0;
+  const at=x=>a[1]+(b[1]-a[1])*(x-f.x0)/len;
+  const planks=()=>{line(ctx,p.map(q=>[q[0],q[1]+7]),'#4a2f1a',16);line(ctx,p.map(q=>[q[0],q[1]+5]),'#c08a52',10);
+   for(let x=f.x0;x<=f.x1;x+=13){const y=ground(x);line(ctx,[[x,y+1],[x,y+10]],'#6b4527',2);disc(ctx,x+6,y+4,1,'#2b1c10')}
+   line(ctx,p.map(q=>[q[0],q[1]+1]),'#e3b47a',2)};
+  if(f.type==='bridge'){ /* boardwalk over a creek gully */
+   const gap=x=>ground(x)+8+Math.sin((x-f.x0)/len*Math.PI)**.45*105;
+   const lower=[];for(let x=f.x0;x<=f.x1;x+=10)lower.push([x,gap(x)]);
+   poly(ctx,[...p.map(q=>[q[0],q[1]+6]),...lower.slice().reverse()],'#1d3238');
+   line(ctx,lower.slice(9,-9).map(q=>[q[0],q[1]-10]),'#5fb6d6',9);
+   for(let x=f.x0+45;x<f.x1-30;x+=80){line(ctx,[[x,ground(x)+10],[x,gap(x)-4]],'#4a2f1a',10);line(ctx,[[x,ground(x)+12],[x,gap(x)-6]],'#8a5d36',6);
+    if(x+80<f.x1-30)line(ctx,[[x,ground(x)+20],[x+80,gap(x+80)-18]],'#6b4527',4)}
+   planks();
+  }else if(f.type==='kicker'||f.type==='deck'){
+   const h=f.type==='deck'?74:0,base=x=>f.type==='deck'?at(x)+h:a[1]+(x-f.x0)*.2+16;
+   const low=[];for(let x=f.x0;x<=f.x1;x+=STEP)low.push([x,Math.max(base(x),ground(x)+8)]);
+   poly(ctx,[...p,...low.slice().reverse()],'#3a2415');
+   for(let x=f.x0+30;x<=f.x1;x+=40){const q=Math.max(base(x),ground(x)+8);line(ctx,[[x,ground(x)+10],[x,q]],'#9a6a40',7);line(ctx,[[x,ground(x)+10],[x-34,q]],'#7a5030',4)}
+   line(ctx,low,'#7a5030',6);
+   line(ctx,[[f.x1,ground(f.x1)+6],[f.x1,Math.max(base(f.x1),ground(f.x1)+30)]],'#9a6a40',9);
+   planks();
+  }else if(f.type==='log'){
+   const m=(f.x0+f.x1)/2,y=ground(m)+13;
+   disc(ctx,m,y,16,'#3f2a18');disc(ctx,m,y,14,'#7a5030');disc(ctx,m,y,11,'#d3a56c');
+   ctx.strokeStyle='#8a5d36';ctx.lineWidth=1.3;for(const q of[8,4]){ctx.beginPath();ctx.arc(m,y,q,0,7);ctx.stroke()}
+   line(ctx,[[m,y],[m+9,y-6]],'#6b4527',1.2);
+  }
+ }
+}
 function scenery(x0,x1,t){if(S.lite)return;
  if(t.kind==='road'){for(let i=Math.floor(x0/420)-1;i*420<x1+80;i++){const x=i*420,y=ground(x);line(ctx,[[x,y],[x,y-150],[x+26,y-156]],'#22232b',4);disc(ctx,x+28,y-153,6,'#ffe9a0');disc(ctx,x+28,y-153,16,'#ffe9a022')}return}
  for(let i=Math.floor(x0/170)-1;i*170<x1+80;i++){
   const x=i*170+rand(i)*120,y=ground(x)+6,r=rand(i+50);
+  if((t.features||[]).some(f=>f.type!=='log'&&x>f.x0-50&&x<f.x1+50))continue;
   if(r<.5){const h=90+rand(i+7)*80;line(ctx,[[x,y],[x,y-h*.2]],'#4d3322',7);pine(ctx,x,y-h*.1,h,t.pine)}
   else if(r<.66){const s=8+rand(i+8)*10;poly(ctx,[[x-s,y],[x-s*.6,y-s*.8],[x+s*.2,y-s],[x+s,y-s*.3],[x+s*1.1,y]],'#7b807f');poly(ctx,[[x-s*.6,y-s*.8],[x+s*.2,y-s],[x,y-s*.45]],'#a9aeac')}
   else if(r<.78){for(let k=0;k<3;k++)disc(ctx,x+k*9-9,y-7-(k%2)*5,9,t.grass);disc(ctx,x-6,y-10,2,'#ffd34d')}
@@ -719,6 +787,7 @@ function terrain(x0,x1,bot,t){
  ctx.restore();}
  line(ctx,pts.map(p=>[p[0],p[1]+5]),t.kind==='road'?'#8b8f96':'#d5a26c',10);
  line(ctx,pts.map(p=>[p[0],p[1]+1.5]),t.grass,4);
+ if(t.kind==='pump'){line(ctx,pts.map(p=>[p[0],p[1]+22]),t.grass,8);line(ctx,pts.map(p=>[p[0],p[1]+8]),'#3a3d44',17);line(ctx,pts.map(p=>[p[0],p[1]+.5]),'#f4f4f0',2.6);return}
  if(t.kind==='road'){for(let i=Math.floor(x0/80);i*80<x1;i++)line(ctx,[[i*80,ground(i*80)+22],[i*80+36,ground(i*80+36)+22]],'#ffd34d',4);return}
  if(S.lite)return;
  for(let i=Math.floor(x0/17);i*17<x1;i++){if(rand(i+90)<.55)continue;const x=i*17+rand(i)*12,y=ground(x)+2,h=4+rand(i+4)*7;line(ctx,[[x-3,y-h*.6],[x,y],[x+1,y-h],[x,y],[x+4,y-h*.55]],t.grass,1.4)}
@@ -732,7 +801,9 @@ function render(dt){
  ctx.save();ctx.translate(W*.34,Hh*.58);ctx.scale(Z,Z);ctx.translate(-cam.x,-cam.y);
  const x0=cam.x-W*.34/Z-60,x1=cam.x+W*.66/Z+60,bot=cam.y+Hh/Z;
  scenery(x0,x1,t);
+ behind(x0,x1,t);
  terrain(x0,x1,bot,t);
+ features(x0,x1,t);
  const f=t.finish,fy=ground(f);
  if(f<x1){line(ctx,[[f,fy],[f,fy-140]],'#222',5);for(let i=0;i<24;i++){const col=i%6,row=Math.floor(i/6),wv=Math.sin(clock*5+col*.8)*3;ctx.fillStyle=(col+row)%2?'#111':'#fff';ctx.fillRect(f+2+col*11,fy-138+row*11+wv,11.5,11.5)}}
  const hgt=Math.max(0,ground(P.x)-P.y-30);
@@ -750,7 +821,7 @@ function render(dt){
  ctx.fillStyle='#ffc233';ctx.textAlign='left';ctx.font='800 22px system-ui';ctx.fillText('★ '+P.score,20,33);ctx.fillStyle='#7ee08a';ctx.textAlign='right';ctx.font='800 15px system-ui';ctx.fillText(money(S.cash),180,32);ctx.textAlign='left';
  ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.fillText(`${P.time.toFixed(1)}s    ${Math.round(Math.hypot(P.vx,P.vy)/60*3.6)} km/h`,20,54);
  if(t.kind==='road'){ctx.fillStyle='#fff';ctx.font='700 12px system-ui';ctx.fillText(`${Math.round((P.x-120)/60)} m · endless`,20,71)}else{ctx.fillStyle='#fff3';ctx.fillRect(20,65,160,5);ctx.fillStyle='#ff7a2f';ctx.fillRect(20,65,160*Math.min(1,P.x/t.finish),5)}
- if(P.wheelie){const bw=Math.min(240,W*.5),bx=(W-bw)/2,by=158;ctx.fillStyle='#000a';ctx.beginPath();ctx.roundRect(bx-10,by-22,bw+20,38,10);ctx.fill();ctx.fillStyle='#fff3';ctx.fillRect(bx,by,bw,8);ctx.fillStyle='#4cc36b';ctx.fillRect(bx+bw*.3,by,bw*.4,8);ctx.fillStyle='#ff4d3d';ctx.fillRect(bx+bw*.82,by,bw*.18,8);ctx.fillStyle='#fff';ctx.fillRect(bx+bw*Math.min(1,P.wh/LOOP)-2,by-4,4,16);ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.fillText(`WHEELIE ${P.wtime.toFixed(1)}s`,W/2,by-8);const got=Object.keys(P.done);if(got.length){ctx.font='800 14px system-ui';ctx.fillStyle='#ffc233';ctx.fillText(got.map(k=>NAMES[k][0]).join(' + '),W/2,by+32,W-20)}}
+ if(P.wheelie){const bw=Math.min(240,W*.5),bx=(W-bw)/2,by=158;ctx.fillStyle='#000a';ctx.beginPath();ctx.roundRect(bx-10,by-22,bw+20,38,10);ctx.fill();ctx.fillStyle='#fff3';ctx.fillRect(bx,by,bw,8);ctx.fillStyle='#4cc36b';ctx.fillRect(bx+bw*.67,by,bw*.12,8);ctx.fillStyle='#ff4d3d';ctx.fillRect(bx+bw*.87,by,bw*.13,8);ctx.fillStyle='#fff';ctx.fillRect(bx+bw*Math.min(1,P.wh/LOOP)-2,by-4,4,16);ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.fillText(`WHEELIE ${P.wtime.toFixed(1)}s · ${Math.round(P.wdist||0)} m`,W/2,by-8);const got=Object.keys(P.done);if(got.length){ctx.font='800 14px system-ui';ctx.fillStyle='#ffc233';ctx.fillText(got.map(k=>NAMES[k][0]).join(' + '),W/2,by+32,W-20)}}
  if(P.msgT>0){P.msgT-=dt;ctx.textAlign='center';let fs=Math.max(13,Math.min(26,W/28));ctx.font=`italic 900 ${fs}px system-ui`;const mw=ctx.measureText(P.msg).width;if(mw>W-24){fs*=(W-24)/mw;ctx.font=`italic 900 ${fs}px system-ui`}ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#000c';ctx.strokeText(P.msg,W/2,112);ctx.fillStyle='#fff';ctx.fillText(P.msg,W/2,112)}
 }
 let autoDone=false,frames=0,spent=0;
@@ -765,7 +836,7 @@ function loop(now){
 const HINT=$('keys').textContent;
 function labels(){
  const road=TRAILS[S.trail].kind==='road';
- $('keys').textContent=road?'↑+← wheelie · ↓ brake · Space hop  |  Q seat stand · W knee knockers · E side saddle · A foot over bars · S switch':HINT;
+ $('keys').textContent=road?'↑ throttle · ↓ brake · ← lean back · → lean forward · Space hop  |  Q seat stand · W knee knockers · E side saddle · A foot over bars · S switch':HINT;
  const set=(k,a,b)=>document.querySelector(`[data-k=${k}]`).innerHTML=road?b:a;
  set('whip','Tail<br>whip','Seat<br>stand');set('superman','Super<br>man','Knee<br>knock');set('bar','Bar<br>spin','Side<br>saddle');set('nohand','No<br>hands','Foot<br>bars');set('nofoot','No<br>feet','Switch');
 }
